@@ -1,0 +1,43 @@
+\chapter{Resultados e discussão}
+
+Este capítulo será preenchido somente depois do congelamento do corpus e da
+execução do protocolo. A Tabela~\ref{tab:resultados-principais} define previamente
+os resultados que deverão ser reportados, evitando seleção posterior de métricas.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Resultados no conjunto principal de teste.}
+  \label{tab:resultados-principais}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Modelo & Precisão P & Recall P & F1 P & Macro-F1 & PR-AUC \\
+    \midrule
+    TF--IDF + MNB & -- & -- & -- & -- & -- \\
+    TF--IDF + Regressão Logística & -- & -- & -- & -- & -- \\
+    TF--IDF + SVM & -- & -- & -- & -- & -- \\
+    BERTimbau & -- & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Serão apresentadas as matrizes de confusão, os intervalos de confiança e as
+comparações de McNemar. A discussão deverá separar ganho estatístico de ganho
+operacional e considerar custo, latência e reprodutibilidade. O teste externo do
+Phishing Pot reportará recall; o conjunto Ubuntu-BR reportará a taxa de falsos
+alertas. Esses resultados por classe não serão combinados de forma a ocultar a
+diferença entre as fontes.
+
+\section{Análise de erros}
+
+Falsos negativos serão agrupados por campanha, tema e ação solicitada. Falsos
+positivos receberão atenção especial quando a mensagem
+legítima contiver urgência, links ou solicitação de envio de arquivos. Exemplos
+publicados serão parafraseados ou integralmente anonimizados.
+
+\section{Ameaças à validade}
+
+As principais ameaças previstas são viés de fonte, diferença temporal entre os
+corpora, erros da detecção de idioma, mensagens repetidas, ausência de cabeçalhos
+no catálogo da RNP, caráter privado da coleção legítima e rótulos herdados das
+fontes.
+Essas limitações deverão acompanhar a interpretação dos resultados.

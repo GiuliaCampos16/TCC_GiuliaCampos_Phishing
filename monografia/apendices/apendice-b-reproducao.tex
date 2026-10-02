@@ -1,0 +1,17 @@
+\chapter{Reprodução dos experimentos}
+
+As versões definitivas de sistema operacional, Python, dependências, GPU e
+drivers serão registradas antes da execução final. O fluxo mínimo é:
+
+\begin{lstlisting}
+tcc-phishing prepare --config configs/default.yaml
+tcc-phishing train --data data/processed/corpus.csv \
+  --model nb --output artifacts/nb.joblib
+tcc-phishing evaluate --data data/processed/corpus.csv \
+  --model artifacts/nb.joblib --output reports/generated/nb
+\end{lstlisting}
+
+Todos os modelos devem usar a semente 42, salvo experimento explicitamente
+identificado. O hash do corpus processado e o identificador do commit do código
+serão incluídos no relatório final.
+

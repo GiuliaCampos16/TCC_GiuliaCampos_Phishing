@@ -1,0 +1,27 @@
+seed: 42
+language: pt
+language_min_confidence: 0.60
+max_per_class: 100
+minimum_per_class: 1
+near_duplicate_threshold: 0.995
+output: data/demo/corpus.csv
+
+sources:
+  - name: demo_phishing
+    path: data/demo/raw/phishing
+    format: eml_dir
+    label: 1
+    role: main
+    license: synthetic-demo-only
+
+  - name: demo_legitimate
+    path: data/demo/raw/legitimate
+    format: eml_dir
+    label: 0
+    role: main
+    license: synthetic-demo-only
+
+split:
+  train: 0.70
+  validation: 0.15
+  test: 0.15

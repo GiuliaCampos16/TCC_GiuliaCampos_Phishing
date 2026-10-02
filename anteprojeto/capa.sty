@@ -1,0 +1,47 @@
+%% Customização do modelo abnTeX2 fornecido para a UERJ.
+\ProvidesPackage{capa}[2026/09/21 Capa do anteprojeto DESC--FEN/UERJ]
+
+\newcommand{\areaconcentracao}[1]{\def\imprimirareaconcentracao{#1}}
+\newcommand{\linhapesquisa}[1]{\def\imprimirlinhapesquisa{#1}}
+\newcommand{\tema}[1]{\def\imprimirtema{#1}}
+\newcommand{\coorientadoranteprojeto}[1]{\def\imprimircoorientadoranteprojeto{#1}}
+
+\def\imprimirareaconcentracao{}
+\def\imprimirlinhapesquisa{}
+\def\imprimirtema{}
+\def\imprimircoorientadoranteprojeto{}
+
+\renewcommand{\imprimircapa}{%
+  \begin{capa}%
+    \centering
+    \includegraphics[width=40mm]{imagens/logouerj.png}\\[0.1cm]
+    \ABNTEXchapterfont\huge Universidade do Estado do Rio de Janeiro\\
+    \ABNTEXchapterfont\large Faculdade de Engenharia\\
+    \ABNTEXchapterfont\large Departamento de Engenharia de Sistemas e Computação\\[1cm]
+
+    \vspace*{0.5cm}
+    {\ABNTEXchapterfont\bfseries\Large\imprimirtitulo\par}
+
+    \vfill
+    \begin{center}
+      \ABNTEXchapterfont\large\imprimirautor\\[0.7cm]
+      \ABNTEXchapterfont\normalsize
+      \textbf{Área de concentração:} \imprimirareaconcentracao\\[0.2cm]
+      \textbf{Linha de pesquisa:} \imprimirlinhapesquisa\\[0.2cm]
+      \textbf{Tema:} \imprimirtema\\[0.8cm]
+      \textbf{Orientador(a)}\\
+      \imprimirorientador
+      \ifx\imprimircoorientadoranteprojeto\empty
+      \else
+        \\[0.6cm]\textbf{Coorientador(a)}\\
+        \imprimircoorientadoranteprojeto
+      \fi
+    \end{center}
+    \vfill
+
+    \large\imprimirlocal\\
+    \large\imprimirdata
+
+    \vspace*{0.5cm}
+  \end{capa}
+}

@@ -1,0 +1,49 @@
+# Dados reais e artefatos potencialmente sensíveis
+data/raw/
+data/interim/
+data/processed/*.csv
+data/processed/*.parquet
+data/private/
+data/demo/
+
+# Modelos, relatórios gerados e caches
+artifacts/
+reports/generated/
+.cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Ambientes e ferramentas
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+
+# LaTeX (o PDF final pode ser incluído manualmente quando desejado)
+monografia/*.aux
+monografia/*.bbl
+monografia/*.bcf
+monografia/*.blg
+monografia/*.fdb_latexmk
+monografia/*.fls
+monografia/*.lof
+monografia/*.log
+monografia/*.lot
+monografia/*.out
+monografia/*.run.xml
+monografia/*.synctex.gz
+monografia/*.toc
+monografia/**/*.aux
+
+# Arquivos intermediários do anteprojeto (o PDF final permanece versionável)
+anteprojeto/*.aux
+anteprojeto/*.bbl
+anteprojeto/*.blg
+anteprojeto/*.log
+anteprojeto/*.out
+anteprojeto/*.synctex.gz

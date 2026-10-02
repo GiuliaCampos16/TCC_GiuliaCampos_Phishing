@@ -1,0 +1,167 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{top=3cm,bottom=2cm,left=3cm,right=2cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+
+\hypersetup{
+  pdftitle={Detecção de phishing em e-mails em português},
+  pdfauthor={Giulia Campos de Souza},
+  pdfsubject={Trabalho de Conclusão de Curso}
+}
+
+\newcommand{\instituicao}{Universidade do Estado do Rio de Janeiro}
+\newcommand{\centro}{Centro de Tecnologia e Ciências}
+\newcommand{\faculdade}{Faculdade de Engenharia}
+\newcommand{\curso}{Engenharia de Computação}
+\newcommand{\autor}{Giulia Campos de Souza}
+\newcommand{\titulo}{Detecção de phishing em e-mails em português: uma comparação entre métodos clássicos e BERTimbau}
+\newcommand{\orientador}{Tiago Medeiros Carvalho}
+\newcommand{\cidade}{Rio de Janeiro}
+\newcommand{\ano}{2026}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+
+\begin{titlepage}
+  \begin{center}
+    \instituicao\\
+    \centro\\
+    \faculdade\\
+    Curso de \curso
+
+    \vfill
+    {\large\autor}
+
+    \vfill
+    {\Large\bfseries\titulo\par}
+
+    \vfill
+    \cidade\\
+    \ano
+  \end{center}
+\end{titlepage}
+
+\begin{titlepage}
+  \begin{center}
+    {\large\autor}
+    \vfill
+    {\Large\bfseries\titulo\par}
+  \end{center}
+  \vfill
+  \begin{flushright}
+    \begin{minipage}{0.55\textwidth}
+      Trabalho de Conclusão de Curso apresentado ao Curso de \curso{} da
+      \faculdade{} da \instituicao{}, como requisito parcial para obtenção do
+      grau correspondente.
+
+      \vspace{1em}
+      Orientador: Prof. \orientador
+    \end{minipage}
+  \end{flushright}
+  \vfill
+  \begin{center}\cidade\\\ano\end{center}
+\end{titlepage}
+
+\clearpage
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+
+% TODO: substituir pela folha de aprovação oficial quando a coordenação fornecer o modelo.
+\chapter*{Folha de aprovação}
+\addcontentsline{toc}{chapter}{Folha de aprovação}
+Trabalho aprovado em \rule{1cm}{0.4pt}/\rule{1cm}{0.4pt}/\rule{2cm}{0.4pt}.
+
+\vspace{2cm}
+\noindent\rule{0.8\textwidth}{0.4pt}\\
+Prof. \orientador{} (orientador)
+
+\vspace{1.5cm}
+\noindent\rule{0.8\textwidth}{0.4pt}\\
+Membro da banca
+
+\vspace{1.5cm}
+\noindent\rule{0.8\textwidth}{0.4pt}\\
+Membro da banca
+
+\chapter*{Resumo}
+\addcontentsline{toc}{chapter}{Resumo}
+Ataques de phishing empregam engenharia social e recursos técnicos para induzir
+usuários a acessar páginas maliciosas, abrir anexos ou fornecer informações
+sensíveis. Este trabalho investiga a detecção automática de e-mails de phishing
+redigidos em português. Serão comparados métodos clássicos de representação
+textual e o BERTimbau, um transformer pré-treinado para o português. O protocolo
+separa campanhas semelhantes antes da divisão
+dos dados, avalia um cenário balanceado e um cenário com menor prevalência de
+phishing e inclui testes externos. Recall e F1 da classe phishing são adotados
+como medidas principais, com ênfase nos falsos negativos. O estudo também propõe
+uma análise descritiva dos recursos persuasivos e das ações solicitadas nas
+mensagens. Os resultados serão preenchidos após a consolidação e auditoria do
+corpus.
+
+\noindent\textbf{Palavras-chave}: phishing; processamento de linguagem natural;
+segurança da informação; e-mail; aprendizado de máquina.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+Phishing attacks employ social engineering and technical mechanisms to induce
+users to visit malicious websites, open attachments, or disclose sensitive
+information. This work investigates the automatic detection of phishing e-mails
+written in Portuguese. Classical text representations and BERTimbau, a Portuguese
+pretrained transformer, will be compared. Similar campaigns are
+grouped before data splitting, and the protocol includes balanced, low-prevalence,
+and external evaluation settings. Phishing recall and F1 are the primary metrics,
+with particular attention to false negatives. The study also proposes a
+descriptive analysis of persuasive cues and requested actions. Numerical results
+will be added after corpus consolidation and auditing.
+
+\noindent\textbf{Keywords}: phishing; natural language processing; information
+security; e-mail; machine learning.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+\include{capitulos/01-introducao}
+\include{capitulos/02-fundamentacao}
+\include{capitulos/03-trabalhos-relacionados}
+\include{capitulos/04-metodologia}
+\include{capitulos/05-desenvolvimento}
+\include{capitulos/06-resultados}
+\include{capitulos/07-conclusao}
+
+\bibliographystyle{apalike}
+\bibliography{referencias}
+
+\appendix
+\include{apendices/apendice-a-protocolo}
+\include{apendices/apendice-b-reproducao}
+
+\end{document}

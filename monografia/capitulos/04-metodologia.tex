@@ -1,0 +1,69 @@
+\chapter{Metodologia}
+
+\section{Desenho da pesquisa}
+
+A pesquisa é quantitativa e experimental. A variável dependente principal é o
+acerto da classificação binária e a variável independente principal é a família
+do modelo. O protocolo é fixado antes da consulta ao
+conjunto de teste, reduzindo o risco de ajuste aos resultados finais.
+
+\section{Fontes de dados}
+
+O corpus principal será composto por 300 transcrições recentes de phishing do
+Catálogo de Fraudes da RNP e 300 mensagens legítimas recentes de uma coleção
+privada autorizada. Aproximadamente 400 mensagens legítimas serão inicialmente
+separadas para permitir exclusões por idioma, repetição e privacidade. Cada um dos
+300 exemplares finais deverá ser aprovado manualmente depois da anonimização.
+
+O Phishing Pot será usado como fonte externa de phishing após filtragem do
+português. A lista Ubuntu-BR poderá medir falsos alertas em uma fonte legítima
+pública, com a diferença temporal registrada como limitação. A quantidade bruta,
+as perdas em cada etapa e a distribuição temporal serão documentadas em um
+fluxograma.
+
+\section{Segurança e anonimização}
+
+O parser nunca abre URLs, executa JavaScript ou extrai o conteúdo de anexos.
+Nomes conhecidos
+dos cabeçalhos, endereços de e-mail, telefones, CPF, IP, identificadores longos e
+URLs são substituídos por marcadores. Os dados brutos permanecem fora do controle
+de versão. Como anonimização automática pode falhar, as mensagens privadas
+passarão por revisão humana e não terão seus corpos integrais publicados, mesmo
+depois da aprovação experimental.
+
+\section{Pré-processamento e separação}
+
+O assunto é concatenado ao corpo textual. Mensagens muito curtas ou que não
+forem classificadas como português com confiança mínima de 0,80 serão removidas.
+Duplicatas exatas serão identificadas após normalização de números e marcadores.
+Campanhas semelhantes serão agrupadas por similaridade cosseno de TF--IDF de
+n-gramas de caracteres, com limiar inicial de 0,90 e auditoria manual de uma
+amostra.
+
+Campanhas inteiras serão alocadas em 70\% para treinamento, 15\% para validação
+e 15\% para teste. A mesma campanha não poderá aparecer em duas partições. O
+conjunto externo permanecerá fora de treinamento e seleção.
+
+\section{Modelos}
+
+Os modelos avaliados são: TF--IDF com Multinomial Naive Bayes; TF--IDF com
+Regressão Logística; TF--IDF de palavras e caracteres com SVM linear calibrada;
+e BERTimbau-base ajustado por até três épocas. Todos usarão as mesmas partições.
+Configurações e hiperparâmetros serão escolhidos apenas com treinamento e
+validação, mantendo o teste isolado até o congelamento do protocolo.
+
+\section{Avaliação}
+
+Recall e F1 de phishing são as métricas principais. Serão reportados intervalos
+de 95\% obtidos por mil reamostragens bootstrap estratificadas. Diferenças entre
+os principais modelos no mesmo teste serão avaliadas pelo teste exato de McNemar.
+Além do teste balanceado, as mesmas previsões formarão uma visão com 13\% de
+phishing para estudar o efeito da prevalência, sem afirmar que essa proporção
+represente o tráfego real atual.
+
+\section{Análise linguística}
+
+Regras transparentes selecionarão candidatos contendo urgência, medo, autoridade,
+benefício ou solicitação de clique, anexo, resposta, pagamento e dados. Pelo menos
+100 mensagens de teste ou externas serão revisadas manualmente. Resultados das
+regras serão apresentados como rótulos fracos, separados das anotações humanas.

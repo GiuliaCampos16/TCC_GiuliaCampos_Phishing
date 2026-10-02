@@ -1,0 +1,36 @@
+\chapter{Desenvolvimento do classificador e do protótipo}
+
+O software foi organizado como um pacote Python com uma interface de linha de
+comando. O fluxo principal é ilustrado na Figura~\ref{fig:pipeline}.
+
+\begin{figure}[htbp]
+  \centering
+  \fbox{\parbox{0.88\textwidth}{\centering
+  Fontes de dados $\rightarrow$ parser seguro $\rightarrow$ anonimização e
+  auditoria $\rightarrow$ agrupamento de campanhas $\rightarrow$ splits
+  $\rightarrow$ treinamento $\rightarrow$ avaliação e análise de erros}}
+  \caption{Fluxo experimental implementado. O diagrama definitivo substituirá esta representação textual.}
+  \label{fig:pipeline}
+\end{figure}
+
+\section{Interfaces reproduzíveis}
+
+O comando \texttt{prepare} importa, anonimiza, filtra idioma, remove duplicatas
+e produz as partições. \texttt{train} treina os modelos clássicos.
+\texttt{evaluate} gera métricas, intervalos e arquivos para inspeção
+dos erros. \texttt{predict} aceita texto ou EML. Comandos separados executam o
+ajuste e a avaliação do BERTimbau, tornando explícita sua dependência de GPU.
+
+\section{Compatibilidade entre ambientes}
+
+As mesmas configurações e sementes são utilizadas no Windows e no Colab. Os
+modelos clássicos executam em CPU. BERTimbau utiliza PyTorch e CUDA quando
+disponível. A versão do modelo, das bibliotecas e do hardware deverá ser
+registrada junto aos resultados.
+
+\section{Protótipo}
+
+Uma interface Streamlit recebe texto ou arquivo EML, aplica o mesmo parser do
+experimento e apresenta a classe prevista e sua probabilidade. O protótipo é
+local, não integra o Gmail, não consulta URLs e não deve ser tratado como produto
+de segurança pronto para produção.

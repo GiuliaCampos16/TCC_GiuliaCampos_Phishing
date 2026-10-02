@@ -1,0 +1,49 @@
+\chapter{Fundamentação teórica}
+
+\section{Definição operacional de phishing}
+
+Phishing é uma fraude na qual o atacante se apresenta como entidade confiável
+para induzir uma vítima a executar uma ação prejudicial. Embora phishing e spam
+possam coexistir, os termos não são equivalentes: spam descreve principalmente o
+envio não solicitado em massa, enquanto phishing caracteriza a tentativa de
+engano orientada à obtenção de informação, dinheiro ou acesso. Um hoax pode
+disseminar informação falsa sem necessariamente solicitar a captura de um ativo.
+Neste trabalho, a rotulação considera o propósito fraudulento e a ação induzida,
+não apenas o tom da mensagem.
+
+\section{Estrutura de um e-mail}
+
+Uma mensagem de e-mail possui cabeçalhos e um corpo organizado segundo MIME. Os
+cabeçalhos identificam, entre outros elementos, remetente declarado, endereço de
+resposta, caminho de retorno e resultados de autenticação. O corpo pode possuir
+versões de texto simples e HTML, além de anexos. SPF, DKIM e DMARC fornecem sinais
+sobre autorização de envio e integridade, mas a aprovação nesses mecanismos não
+prova, por si só, que o conteúdo seja legítimo.
+
+\section{Representações textuais e classificadores clássicos}
+
+Bag-of-words representa uma mensagem por ocorrências de termos e ignora a ordem
+global. TF--IDF reduz o peso de termos muito frequentes no corpus. Essas
+representações geram vetores esparsos adequados a classificadores como Naive
+Bayes, Regressão Logística e SVM. N-gramas de caracteres são particularmente
+úteis diante de variações ortográficas, ofuscação e domínios.
+
+\section{Transformers e BERTimbau}
+
+BERT aprende representações contextuais bidirecionais \cite{devlin2019}.
+BERTimbau adapta essa arquitetura ao português brasileiro por meio de
+pré-treinamento em um corpus extenso no idioma \cite{souza2020bertimbau}. Para a
+tarefa binária, uma camada de classificação é ajustada de forma supervisionada.
+
+\section{Métricas}
+
+Considerando phishing como classe positiva, a precisão mede a proporção de
+alertas que de fato correspondem a phishing. O recall mede a proporção dos
+phishings detectados. A medida F1 é a média harmônica entre ambas:
+\begin{equation}
+  F_1 = 2\frac{\text{precisão}\cdot\text{recall}}
+                 {\text{precisão}+\text{recall}}.
+\end{equation}
+Acurácia pode ser enganosa em bases desbalanceadas. Por isso também serão
+reportadas macro-F1, acurácia balanceada, área sob a curva precisão--recall e a
+matriz de confusão.

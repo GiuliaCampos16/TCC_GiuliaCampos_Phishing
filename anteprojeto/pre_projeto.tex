@@ -1,0 +1,327 @@
+%%%%% Classe do documento — modelo fornecido para Projeto de Graduação XI-A %%%%%
+\documentclass[article,12pt,a4paper,brazilian]{abntex2}
+
+%%%%%%% Pacotes %%%%%%%
+\usepackage{cmap}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[alf]{abntex2cite}
+\usepackage{capa}
+
+\hypersetup{
+  pdftitle={Anteprojeto — Detecção de phishing em e-mails em português},
+  pdfauthor={Giulia Campos de Souza},
+  pdfsubject={Anteprojeto de Graduação},
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+%%%%%%%%%%%%% Impressão apenas em uma face %%%%%%%%%%%%%
+\setboolean{@twoside}{false}
+
+%%%%%%%%%%%%%%%%%%%% Dados gerais %%%%%%%%%%%%%%%%%%%%%%
+\titulo{Anteprojeto de Graduação\\[0.7cm]
+Detecção de phishing em e-mails em português: uma comparação entre métodos
+clássicos e BERTimbau}
+\autor{Giulia Campos de Souza}
+\local{Rio de Janeiro}
+\data{Outubro/2026}
+\orientador{Prof. Tiago Medeiros Carvalho (DESC--UERJ)}
+\areaconcentracao{Inteligência Artificial e Segurança da Informação}
+\linhapesquisa{Processamento de Linguagem Natural aplicado à Cibersegurança}
+\tema{Detecção automática de phishing em e-mails em português}
+% Caso exista coorientação, preencha o comando abaixo. Caso contrário, deixe vazio.
+\coorientadoranteprojeto{}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\imprimircapa
+\clearpage
+\textual
+\hypersetup{pageanchor=true}
+
+\section{Introdução}
+
+O uso de e-mail em serviços bancários, acadêmicos, comerciais e governamentais
+faz desse meio um alvo recorrente de golpes baseados em engenharia social. Entre
+esses golpes, o phishing procura se passar por uma comunicação legítima para
+induzir o destinatário a acessar uma página maliciosa, abrir um arquivo, realizar
+um pagamento ou fornecer credenciais e outros dados sensíveis. Além dos prejuízos
+financeiros e da exposição de informações pessoais, a constante adaptação das
+campanhas dificulta a elaboração de regras fixas de bloqueio.
+
+A identificação automática desse tipo de mensagem não pode depender apenas de
+palavras como ``urgente'' ou ``bloqueio''. Uma solicitação urgente para entrega
+de um trabalho, por exemplo, pode ser legítima. Em contrapartida, uma mensagem de
+tom neutro pode direcionar o usuário a um formulário fraudulento. Por isso, é
+relevante comparar representações baseadas em palavras com um modelo capaz de
+considerar o contexto em que elas aparecem.
+
+No contexto brasileiro, \citeonline{scaravelli2019} apresentaram a base
+PHISHING-PT, composta por 257 mensagens legítimas e 799 mensagens fraudulentas em
+português. Os autores utilizaram representação textual baseada em
+\textit{bag-of-words} e compararam classificadores clássicos, obtendo resultados
+relevantes com Multinomial Naive Bayes. O estudo constitui uma referência
+importante para o idioma, mas é anterior à disseminação de modelos contextuais
+pré-treinados para o português, como o BERTimbau \cite{souza2020bertimbau}.
+
+Este anteprojeto propõe atualizar essa linha de investigação por meio de um
+protocolo que reproduza aproximadamente a abordagem de 2019, atualize o corpus e
+compare os classificadores clássicos com um \textit{transformer} em português. A
+pergunta principal é: \textit{o BERTimbau reduz a quantidade de e-mails de
+phishing classificados como legítimos quando comparado aos métodos clássicos?}
+
+Também serão investigadas a capacidade de generalização para fontes diferentes e
+os padrões linguísticos mais frequentes nos erros. O escopo principal ficará
+restrito à classificação do texto do e-mail. Modelos de linguagem generativos,
+atributos técnicos, páginas externas, JavaScript e integração direta com
+provedores de e-mail poderão ser tratados como trabalhos futuros.
+
+\section{Justificativa e objetivos}
+
+\subsection{Justificativa}
+
+Grande parte da literatura de detecção de phishing utiliza mensagens ou URLs em
+inglês. Entretanto, golpes de engenharia social exploram vocabulário, marcas,
+instituições e construções próprias do público-alvo, o que limita a transferência
+direta de resultados entre idiomas. A disponibilidade reduzida de corpora
+recentes em português torna relevante a construção de um conjunto de dados
+documentado e a comparação de técnicas sob um protocolo reproduzível.
+
+Outro problema recorrente é o vazamento de informação entre treinamento e teste.
+Mensagens de uma mesma campanha podem diferir apenas por nome, valor ou número de
+protocolo. Caso essas variações sejam distribuídas entre as partições, o modelo
+pode aparentar boa generalização apenas por reconhecer um modelo de mensagem já
+observado. Assim, o agrupamento de duplicatas e campanhas antes da separação dos
+dados é parte central deste projeto.
+
+O trabalho também se justifica pelo custo desigual dos erros. Um falso positivo
+pode incomodar o usuário ao sinalizar uma mensagem legítima. Um falso negativo,
+por sua vez, apresenta uma fraude como legítima e pode facilitar a ação do
+atacante. Por essa razão, o estudo dará atenção especial ao \textit{recall} e à
+medida F1 da classe phishing, sem analisar a acurácia isoladamente.
+
+\subsection{Objetivo geral e objetivos específicos}
+
+O objetivo geral é desenvolver e avaliar um processo reproduzível para detecção
+de phishing em e-mails em português, comparando classificadores textuais
+clássicos com o BERTimbau.
+
+Os objetivos específicos são:
+
+\begin{enumerate}[label=\alph*)]
+  \item construir e documentar um corpus binário de mensagens legítimas e de
+  phishing provenientes de fonte pública e de coleção privada autorizada;
+  \item anonimizar os textos, filtrar o idioma e agrupar duplicatas e campanhas
+  antes da divisão em treinamento, validação e teste;
+  \item implementar uma linha de base com TF--IDF e Multinomial Naive Bayes;
+  \item comparar a linha de base com Regressão Logística e SVM linear;
+  \item ajustar e avaliar o BERTimbau na mesma divisão de dados;
+  \item avaliar generalização em fontes externas e em um cenário de menor
+  prevalência de phishing;
+  \item analisar falsos negativos, falsos positivos, recursos persuasivos e
+  ações solicitadas; e
+  \item disponibilizar código reproduzível e um protótipo local de demonstração.
+\end{enumerate}
+
+\section{Revisão da literatura}
+
+Phishing é uma fraude em que o atacante se apresenta como uma entidade confiável
+para induzir uma vítima a executar uma ação prejudicial. Embora possa ser
+distribuído como spam, os conceitos não são equivalentes: spam caracteriza
+principalmente o envio não solicitado, enquanto phishing envolve engano voltado
+à obtenção de informação, dinheiro ou acesso. Um \textit{hoax} pode disseminar
+informação falsa sem necessariamente buscar essa captura. Essa distinção será
+usada somente para estabelecer critérios consistentes de inclusão e exclusão do
+corpus \cite{chiew2018}.
+
+Nas abordagens clássicas de Processamento de Linguagem Natural, uma mensagem pode
+ser representada por frequências de termos ou por TF--IDF. Esses vetores esparsos
+são utilizados por algoritmos como Naive Bayes, Regressão Logística e SVM. A
+PHISHING-PT empregou esse tipo de representação e comparou diferentes proporções
+entre mensagens legítimas e fraudulentas \cite{scaravelli2019}. N-gramas de
+caracteres também podem contribuir para capturar variações ortográficas,
+ofuscação e partes de endereços eletrônicos.
+
+Modelos baseados em \textit{transformers} produzem representações contextuais nas
+quais o significado de uma palavra depende das demais palavras da sequência. O
+BERT introduziu uma arquitetura bidirecional pré-treinada que pode ser ajustada
+para tarefas supervisionadas \cite{devlin2019}. O BERTimbau aplicou esse processo
+ao português brasileiro \cite{souza2020bertimbau}, possibilitando sua utilização
+como classificador contextual neste projeto.
+
+Além da evolução dos modelos, o protocolo de avaliação precisa refletir a
+natureza dos dados. Bases desbalanceadas tornam a acurácia potencialmente
+enganosa; duplicatas inflam artificialmente os resultados; e fontes distintas
+podem introduzir sinais alheios à classe. O presente projeto procura enfrentar
+essas limitações combinando separação por campanha, métricas centradas na classe
+phishing, intervalos de confiança, teste externo e análise individual dos erros.
+
+\section{Metodologia}
+
+A pesquisa terá abordagem quantitativa e experimental. A tarefa principal será a
+classificação binária entre e-mail legítimo, representado por zero, e phishing,
+representado por um. O protocolo e as métricas serão definidos antes da consulta
+ao conjunto de teste. Um resultado equivalente ou inferior do BERTimbau
+em relação aos clássicos também será considerado uma conclusão científica válida.
+
+\subsection{Construção do corpus}
+
+O conjunto principal será balanceado com 300 mensagens fraudulentas recentes do
+Catálogo de Fraudes da RNP \cite{rnpfraudes} e 300 mensagens legítimas recentes
+provenientes de uma coleção privada autorizada. A seleção legítima buscará
+diversidade entre comunicações pessoais, acadêmicas ou profissionais,
+notificações transacionais e mensagens comerciais legítimas. Serão inicialmente
+separados cerca de 400 exemplares, dos quais 300 serão aprovados após
+anonimização, deduplicação e revisão humana de privacidade.
+
+O repositório Phishing Pot \cite{phishingpot}, que contém arquivos EML coletados
+por \textit{honeypots}, será reservado para avaliação externa de phishing após
+filtragem do idioma. O arquivo público Ubuntu-BR \cite{ubuntubr} poderá medir
+falsos alertas em outra fonte, mas seus resultados serão interpretados
+separadamente devido à baixa atividade recente e à diferença temporal. Os dados
+privados brutos e os textos legítimos não serão publicados; serão divulgados
+somente o procedimento, as contagens, as configurações e os resultados agregados.
+
+Os textos serão anonimizados por meio da substituição de nomes conhecidos,
+endereços de e-mail, telefones, CPF, destinatários e identificadores. As URLs
+serão substituídas por marcadores padronizados. Anexos, links e códigos não serão
+abertos. A anonimização automática será complementada por revisão humana antes
+da inclusão de cada mensagem privada. A autorização, a origem, o período, a
+quantidade bruta e as perdas de cada etapa serão registrados.
+
+Duplicatas exatas serão detectadas a partir do texto normalizado. Variações de um
+mesmo modelo de mensagem serão agrupadas por similaridade de TF--IDF de n-gramas
+de caracteres. Em seguida, as campanhas completas serão alocadas em 70\% para
+treinamento, 15\% para validação e 15\% para teste, evitando que uma mesma
+campanha apareça em partições diferentes.
+
+\subsection{Modelos}
+
+Serão comparadas quatro abordagens: TF--IDF com Multinomial Naive Bayes, como
+reprodução aproximada do trabalho de 2019; TF--IDF com Regressão Logística;
+TF--IDF de palavras e caracteres com SVM linear calibrada; e ajuste supervisionado
+do BERTimbau-base. Todos os modelos usarão as mesmas partições do corpus. As
+decisões de configuração serão tomadas no treinamento e na validação, mantendo o
+teste isolado até o protocolo ser congelado.
+
+\subsection{Avaliação e análise de erros}
+
+As métricas principais serão \textit{recall} e F1 da classe phishing. Também
+serão apresentados precisão, macro-F1, área sob a curva precisão--recall,
+acurácia balanceada e matriz de confusão. Intervalos de confiança de 95\% serão
+estimados por \textit{bootstrap}, e as principais comparações pareadas no mesmo
+teste utilizarão o teste exato de McNemar.
+
+Além da visão balanceada, será construído um cenário de estresse com 13\% de
+phishing, sem apresentar essa proporção como prevalência atual. Os testes externos
+serão reportados por fonte: o Phishing Pot permitirá medir o recall em outra
+origem de phishing, enquanto a lista Ubuntu-BR permitirá medir a taxa de falsos
+alertas em uma fonte pública legítima. A diferença temporal da lista será
+explicitada, e as duas fontes não serão combinadas como se formassem uma amostra
+aleatória.
+
+Falsos negativos e falsos positivos serão examinados individualmente, com atenção
+a mensagens legítimas que contenham urgência ou links. O estudo linguístico
+distinguirá recursos persuasivos --- urgência, medo, autoridade e benefício ---
+das ações solicitadas --- clicar, abrir anexo, responder, pagar ou fornecer
+dados. Uma amostra de pelo menos 100 mensagens será revisada manualmente para
+validar essa análise.
+
+\section{Plano de trabalho}
+
+As atividades previstas são:
+
+\begin{enumerate}[itemsep=0.25em]
+  \item \label{et:revisao} revisão bibliográfica e confirmação das normas do anteprojeto e do TCC;
+  \item \label{et:dados} aquisição, inventário, licenciamento e auditoria inicial das fontes de dados;
+  \item \label{et:preparo} implementação e validação do parser, anonimização, filtro de idioma e deduplicação;
+  \item \label{et:classicos} análise exploratória, treinamento e validação dos modelos clássicos;
+  \item \label{et:bert} ajuste e avaliação do BERTimbau;
+  \item \label{et:externo} testes externos, análise estatística e inspeção dos erros;
+  \item \label{et:prototipo} validação do protótipo e revisão manual dos padrões linguísticos;
+  \item \label{et:escrita} redação e revisão contínuas da monografia; e
+  \item \label{et:final} consolidação dos resultados, revisão e preparação da apresentação.
+\end{enumerate}
+
+\subsection{Cronograma}
+
+A Tabela~\ref{tab:cronograma} apresenta um cronograma de doze semanas, organizado
+por mês. As datas deverão ser ajustadas caso o calendário oficial da disciplina
+estabeleça outro prazo de entrega.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{|p{8.2cm}|c|c|c|c|}
+    \hline
+    \textbf{Etapas} & \textbf{SET} & \textbf{OUT} & \textbf{NOV} & \textbf{DEZ} \\
+    \hline
+    \ref{et:revisao} Revisão bibliográfica e normas
+      & \cellcolor{gray!50} & \cellcolor{gray!50} & & \\
+    \hline
+    \ref{et:dados} Aquisição e auditoria dos dados
+      & \cellcolor{gray!50} & \cellcolor{gray!50} & & \\
+    \hline
+    \ref{et:preparo} Preparação, anonimização e deduplicação
+      & & \cellcolor{gray!50} & & \\
+    \hline
+    \ref{et:classicos} Análise exploratória e modelos clássicos
+      & & \cellcolor{gray!50} & \cellcolor{gray!50} & \\
+    \hline
+    \ref{et:bert} Ajuste e avaliação do BERTimbau
+      & & & \cellcolor{gray!50} & \\
+    \hline
+    \ref{et:externo} Testes externos e análise de erros
+      & & & \cellcolor{gray!50} & \cellcolor{gray!50} \\
+    \hline
+    \ref{et:prototipo} Protótipo e revisão linguística
+      & & & \cellcolor{gray!50} & \cellcolor{gray!50} \\
+    \hline
+    \ref{et:escrita} Escrita da monografia
+      & \cellcolor{gray!50} & \cellcolor{gray!50} & \cellcolor{gray!50} & \cellcolor{gray!50} \\
+    \hline
+    \ref{et:final} Revisão e apresentação
+      & & & & \cellcolor{gray!50} \\
+    \hline
+  \end{tabular}
+  \caption{Cronograma provisório de execução das atividades.}
+  \label{tab:cronograma}
+\end{table}
+
+\section{Conclusão}
+
+Este anteprojeto propõe uma atualização da investigação sobre filtragem de
+phishing em português, comparando modelos clássicos com o BERTimbau. A contribuição
+esperada não se limita à obtenção da maior acurácia: inclui a construção de um
+protocolo reproduzível, a prevenção de vazamento entre campanhas, a avaliação de
+generalização e a análise dos erros mais relevantes para o usuário.
+
+Ao restringir o núcleo do trabalho à classificação binária e à análise estática
+do e-mail, pretende-se manter um escopo executável no período previsto. Os
+resultados permitirão discutir em quais condições a complexidade adicional do
+BERTimbau é justificada e em quais situações métodos clássicos
+permanecem competitivos. Independentemente de qual abordagem obtenha o melhor
+resultado, a comparação controlada e a documentação de limitações deverão
+contribuir para estudos futuros de segurança e Processamento de Linguagem Natural
+em português.
+
+\newpage
+\bibliographystyle{abntex2-alf}
+\bibliography{bibliografia}
+
+\end{document}

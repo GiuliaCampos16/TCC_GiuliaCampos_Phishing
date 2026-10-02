@@ -1,0 +1,65 @@
+\chapter{Introdução}
+
+A popularização de serviços bancários, governamentais e comerciais na Internet
+ampliou a superfície disponível para golpes baseados em engenharia social. Entre
+esses golpes, o phishing procura fazer com que uma mensagem fraudulenta seja
+interpretada como comunicação legítima de uma pessoa ou instituição. A mensagem
+pode levar o destinatário a acessar um endereço malicioso, abrir um arquivo,
+realizar um pagamento ou fornecer credenciais e outros dados sensíveis.
+
+O texto de uma mensagem de phishing pode explorar urgência, medo, autoridade ou
+promessa de benefício. Entretanto, uma frase imperativa não é, isoladamente,
+prova de fraude. Uma solicitação urgente para entrega de um trabalho acadêmico,
+por exemplo, pode ser perfeitamente legítima. Essa ambiguidade torna insuficiente
+a busca por palavras suspeitas e motiva o uso de modelos capazes de considerar o
+contexto linguístico.
+
+No contexto brasileiro, Scaravelli et al.\ \cite{scaravelli2019} construíram uma
+base com 257 mensagens legítimas e 799 mensagens fraudulentas em português. Os
+autores aplicaram representação bag-of-words e classificadores tradicionais,
+estabelecendo uma referência importante para o idioma. Desde então, modelos
+contextuais como BERT \cite{devlin2019} e BERTimbau \cite{souza2020bertimbau}
+ampliaram as alternativas de representação e classificação textual.
+
+\section{Problema de pesquisa}
+
+Este trabalho busca responder à seguinte pergunta: \textit{o BERTimbau reduz a
+quantidade de e-mails de phishing classificados como legítimos quando comparado
+aos métodos clássicos?}
+
+As questões secundárias são:
+\begin{enumerate}[label=Q\arabic*.]
+  \item Como os classificadores se comportam diante de mensagens provenientes de outras fontes ou períodos?
+  \item Qual é o efeito do desbalanceamento entre as classes sobre as métricas?
+  \item Quais recursos persuasivos e ações solicitadas aparecem com maior frequência nos erros do sistema?
+\end{enumerate}
+
+\section{Objetivos}
+
+O objetivo geral é desenvolver e avaliar um processo reproduzível para detecção
+de phishing em e-mails em português. Os objetivos específicos são:
+\begin{itemize}
+  \item construir um corpus documentado a partir de uma fonte pública de
+  phishing e de uma coleção privada legítima autorizada;
+  \item reproduzir uma linha de base baseada em TF--IDF e Naive Bayes;
+  \item comparar Regressão Logística, SVM e BERTimbau;
+  \item medir o efeito da prevalência das classes;
+  \item analisar falsos negativos, falsos positivos e padrões linguísticos;
+  \item disponibilizar código e um protótipo local que não execute conteúdo ativo.
+\end{itemize}
+
+\section{Contribuições esperadas}
+
+Espera-se oferecer uma atualização experimental do estudo de 2019, um protocolo
+que reduza vazamento entre campanhas, uma comparação entre diferentes famílias de
+modelos e uma análise centrada no erro potencialmente mais perigoso: permitir que
+uma mensagem fraudulenta seja apresentada como legítima. A contribuição não
+depende de os modelos mais recentes superarem os clássicos; equivalências e
+limitações também constituem resultados relevantes.
+
+\section{Organização do trabalho}
+
+O Capítulo 2 apresenta os conceitos fundamentais. O Capítulo 3 discute os
+trabalhos relacionados. O Capítulo 4 descreve dados, modelos e protocolo
+experimental. O Capítulo 5 apresenta a implementação. Os Capítulos 6 e 7 são
+destinados aos resultados, à discussão e às conclusões.
