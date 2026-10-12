@@ -9,7 +9,8 @@ O arquivo principal é `main.tex`. O estilo reproduz provisoriamente o relatóri
 - exigência de ficha catalográfica, dedicatória e agradecimentos;
 - limites de páginas e regras de depósito.
 
-Substitua `NOME DO PROFESSOR ORIENTADOR` em `main.tex`. Compile a partir desta pasta:
+O nome do orientador já consta em `main.tex` como Tiago Medeiros Carvalho;
+confirme apenas a grafia e o vínculo antes da entrega. Compile a partir desta pasta:
 
 ```powershell
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -19,4 +20,3 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 O Capítulo 6 contém marcadores `--`; eles só devem ser substituídos por resultados gerados pelo pipeline congelado.
-

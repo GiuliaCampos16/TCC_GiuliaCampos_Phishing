@@ -1,6 +1,6 @@
 # Estado de implementação do plano
 
-Data da revisão: 1º de outubro de 2026.
+Data da revisão: 2 de outubro de 2026.
 
 O escopo principal foi simplificado para comparar Multinomial Naive Bayes,
 Regressão Logística, SVM e BERTimbau. Qwen, agentes e fusão com atributos
@@ -30,10 +30,14 @@ técnicos ficam como trabalhos futuros.
 - Coleta auditável de 300 mensagens textuais de phishing da RNP, com 13
   duplicatas exatas excluídas.
 - Importador em duas etapas para anonimizar e revisar e-mails legítimos privados.
+- MBOX legítimo exportado e varrido: 504 mensagens lidas, 400 candidatas após
+  filtros e reserva; 300 candidatas mais recentes marcadas com `incluir=1`.
 
 ## Implementado, mas ainda não executado no corpus científico
 
-- Exportação e revisão de 300 e-mails legítimos privados autorizados.
+- Geração de `legitimos.csv`: a pesquisadora confirmou a revisão de privacidade;
+  as 504 linhas foram marcadas com `revisado_privacidade=1` e exatamente 300
+  candidatas estão prontas para `finalize`. O CSV final ainda não foi criado.
 - Coleta e filtragem das fontes externas Phishing Pot e Ubuntu-BR.
 - Treinamento definitivo dos modelos clássicos.
 - Fine-tuning do BERTimbau em GPU.
@@ -49,7 +53,7 @@ números tecnicamente válidos, mas cientificamente inadequados.
 
 - Confirmar o modelo oficial, as normas e os elementos pré-textuais exigidos pela
   UERJ; o PDF fornecido continua sendo apenas referência visual provisória.
-- Preencher nome do orientador, banca e datas.
+- Confirmar banca e datas; o nome do orientador já está preenchido em LaTeX.
 - Validar com o orientador o critério operacional de phishing e casos de hoax.
 - Confirmar, na data da coleta, licença e condições de uso de cada fonte.
 - Confirmar com o orientador que modelos generativos permanecerão como trabalhos futuros.

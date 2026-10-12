@@ -1,6 +1,6 @@
 # Dados
 
-Os dados brutos não são versionados. A estrutura esperada é:
+Os dados brutos não são versionados no Git. A estrutura usada pelo projeto é:
 
 ```text
 data/
@@ -9,11 +9,18 @@ data/
     ubuntu-br/*.{mbox,txt}
     rnp/rnp.csv
   private/
-    legitimos/exportacao.mbox
     legitimos/legitimos_candidatos.csv
-    legitimos/legitimos.csv
+    legitimos/legitimos.csv              # criado somente após revisão
   processed/
+    corpus.csv                           # criado pelo comando prepare
 ```
+
+O MBOX exportado pode permanecer fora do projeto. Neste computador ele está em
+`C:\Users\giuli\Downloads\takeout-20261002T161019Z-1-001\Takeout\Mail\TCC_Legítmos.mbox`.
+Os CSVs privados ficam dentro do projeto por escolha da pesquisadora. O
+`.gitignore` evita commits, mas **não impede sincronização pelo OneDrive**.
+O MBOX bruto pode conter anexos; o parser ignora seu conteúdo, mas não os
+remove do arquivo exportado.
 
 ## Fontes planejadas
 
@@ -25,14 +32,17 @@ data/
 - **Ubuntu-BR:** fonte pública externa de mensagens legítimas; a diferença
   temporal deverá acompanhar qualquer resultado.
 
-As fontes públicas externas podem ser obtidas com o coletor conservador:
+As fontes públicas externas são opcionais e podem ser obtidas com o coletor
+conservador. Verifique disponibilidade e condições de uso antes:
 
 ```powershell
 python scripts/download_public_data.py phishing-pot
 python scripts/download_public_data.py ubuntu-br --years 2023 2024 2025
 ```
 
-O Catálogo da RNP pode ser coletado de forma conservadora pelo script abaixo. O
+O Catálogo da RNP **já foi coletado**. Somente para refazer deliberadamente a
+coleta, use o script abaixo: ele **sobrescreve** `rnp.csv`, a auditoria e os
+metadados existentes. O
 coletor visita apenas páginas públicas do próprio catálogo, não baixa imagens,
 não abre links contidos nas mensagens e mantém uma trilha de auditoria:
 
@@ -56,20 +66,26 @@ O uso em pesquisa não elimina direitos autorais ou de privacidade. Preserve as 
 
 ## E-mails legítimos privados
 
-Coloque o MBOX exportado somente em `data/private/legitimos/`. A pasta é ignorada
-pelo Git. Gere a planilha de revisão com:
+O `scan` já foi executado e a planilha de candidatos já tem 300 linhas com
+`incluir=1` (conferência de 02/10/2026). **Não execute novamente o `scan` agora:**
+ele sobrescreveria a seleção já feita. Para uma nova exportação, o comando seria:
 
 ```powershell
-python scripts/prepare_legitimate_mailbox.py scan --input data/private/legitimos/exportacao.mbox
+python scripts/prepare_legitimate_mailbox.py scan --input 'C:\Users\giuli\Downloads\takeout-20261002T161019Z-1-001\Takeout\Mail\TCC_Legítmos.mbox'
 ```
 
-Na planilha `legitimos_candidatos.csv`, revise o texto anonimizado, preencha a
-categoria e marque `incluir=1` e `revisado_privacidade=1` em exatamente 300
-mensagens. Depois gere a base final:
+Na planilha `legitimos_candidatos.csv`, a pesquisadora confirmou a revisão de
+privacidade e autorizou `revisado_privacidade=1` nas 504 linhas. Somente 300
+linhas com `status_preparo=candidato` têm também `incluir=1`; são essas que
+entrarão na base final. Se excluir alguma, substitua por outra linha candidata
+e revise o texto anonimizado novamente. O programa exige exatamente 300 linhas
+com ambos os campos iguais a `1`. A coluna `categoria` é descritiva; o rótulo
+legítimo `label=0` será atribuído automaticamente no arquivo final. Gere a base:
 
 ```powershell
 python scripts/prepare_legitimate_mailbox.py finalize
 ```
 
-O arquivo `legitimos.csv` entra no treinamento, mas não deve ser publicado. Não
-forneça senhas, não exporte anexos e mantenha registro das autorizações recebidas.
+O arquivo `legitimos.csv` entra no treinamento, mas não deve ser publicado.
+Também não publique o corpus processado nem relatórios com textos ou erros.
+Não forneça senhas e mantenha registro das autorizações recebidas.

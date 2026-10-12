@@ -86,9 +86,11 @@ phishing classificados como legítimos quando comparado aos métodos clássicos?
 
 Também serão investigadas a capacidade de generalização para fontes diferentes e
 os padrões linguísticos mais frequentes nos erros. O escopo principal ficará
-restrito à classificação do texto do e-mail. Modelos de linguagem generativos,
-atributos técnicos, páginas externas, JavaScript e integração direta com
-provedores de e-mail poderão ser tratados como trabalhos futuros.
+restrito à classificação do texto do e-mail e à identificação das ações
+solicitadas nas mensagens. A eventual comparação exploratória com uma LLM
+generativa aberta será discutida com o orientador antes de integrar o protocolo.
+Agentes, análise de páginas externas ou JavaScript e integração direta com
+provedores de e-mail permanecem fora do núcleo deste anteprojeto.
 
 \section{Justificativa e objetivos}
 
@@ -123,10 +125,11 @@ clássicos com o BERTimbau.
 Os objetivos específicos são:
 
 \begin{enumerate}[label=\alph*)]
-  \item construir e documentar um corpus binário de mensagens legítimas e de
-  phishing provenientes de fonte pública e de coleção privada autorizada;
-  \item anonimizar os textos, filtrar o idioma e agrupar duplicatas e campanhas
-  antes da divisão em treinamento, validação e teste;
+  \item concluir a auditoria e documentar o corpus binário já preparado com
+  mensagens legítimas e de phishing provenientes de fonte pública e de coleção
+  privada autorizada;
+  \item verificar a anonimização, o filtro de idioma e o agrupamento de
+  duplicatas e campanhas antes da divisão em treinamento, validação e teste;
   \item implementar uma linha de base com TF--IDF e Multinomial Naive Bayes;
   \item comparar a linha de base com Regressão Logística e SVM linear;
   \item ajustar e avaliar o BERTimbau na mesma divisão de dados;
@@ -172,115 +175,233 @@ phishing, intervalos de confiança, teste externo e análise individual dos erro
 
 \section{Metodologia}
 
-A pesquisa terá abordagem quantitativa e experimental. A tarefa principal será a
-classificação binária entre e-mail legítimo, representado por zero, e phishing,
-representado por um. O protocolo e as métricas serão definidos antes da consulta
-ao conjunto de teste. Um resultado equivalente ou inferior do BERTimbau
-em relação aos clássicos também será considerado uma conclusão científica válida.
+A pesquisa irá comparar diferentes programas na mesma tarefa: ler o texto de
+uma mensagem e indicar se ela é legítima (classe 0) ou uma tentativa de phishing
+(classe 1). Como conhecemos a classe atribuída a cada exemplo do corpus, será
+possível contar acertos e erros de cada programa. O resultado não está
+predeterminado: se o BERTimbau não superar os métodos clássicos, isso também
+será discutido como resultado do trabalho.
 
-\subsection{Construção do corpus}
+\subsection{Construção do corpus e estágio atual}
 
-O conjunto principal será balanceado com 300 mensagens fraudulentas recentes do
-Catálogo de Fraudes da RNP \cite{rnpfraudes} e 300 mensagens legítimas recentes
-provenientes de uma coleção privada autorizada. A seleção legítima buscará
-diversidade entre comunicações pessoais, acadêmicas ou profissionais,
-notificações transacionais e mensagens comerciais legítimas. Serão inicialmente
-separados cerca de 400 exemplares, dos quais 300 serão aprovados após
-anonimização, deduplicação e revisão humana de privacidade.
+O conjunto de mensagens usado no estudo, chamado \textit{corpus}, foi montado
+com duas origens. Para os exemplos de phishing, foram consultados os registros
+mais recentes do Catálogo de Fraudes da RNP \cite{rnpfraudes}. Dos 313 registros
+inspecionados, 13 repetiam exatamente o texto de outro registro; restaram 300
+transcrições. O catálogo não fornece necessariamente o arquivo completo de
+cada e-mail. Assim, a comparação principal usará o texto disponível, sem
+supor que conhecemos cabeçalhos ou outros detalhes que não foram publicados.
 
-O repositório Phishing Pot \cite{phishingpot}, que contém arquivos EML coletados
-por \textit{honeypots}, será reservado para avaliação externa de phishing após
-filtragem do idioma. O arquivo público Ubuntu-BR \cite{ubuntubr} poderá medir
-falsos alertas em outra fonte, mas seus resultados serão interpretados
-separadamente devido à baixa atividade recente e à diferença temporal. Os dados
-privados brutos e os textos legítimos não serão publicados; serão divulgados
-somente o procedimento, as contagens, as configurações e os resultados agregados.
+Os exemplos legítimos vieram de e-mails pessoais, exportados em um arquivo
+MBOX, formato que reúne mensagens de e-mail. O programa leu 504 mensagens.
+Depois de descartar textos curtos, mensagens em
+outros idiomas e repetições, a lista para análise foi limitada a 400
+candidatas recentes. As 300 mensagens escolhidas para o estudo tiveram dados
+identificáveis mascarados e passaram por conferência manual antes da inclusão.
+Uma auditoria adicional ainda verificará se há variedade suficiente de tipos de mensagem e
+casos difíceis, como avisos legítimos com urgência ou links. Os textos pessoais
+não serão publicados.
 
-Os textos serão anonimizados por meio da substituição de nomes conhecidos,
-endereços de e-mail, telefones, CPF, destinatários e identificadores. As URLs
-serão substituídas por marcadores padronizados. Anexos, links e códigos não serão
-abertos. A anonimização automática será complementada por revisão humana antes
-da inclusão de cada mensagem privada. A autorização, a origem, o período, a
-quantidade bruta e as perdas de cada etapa serão registrados.
+Depois da preparação, o corpus principal tem 597 mensagens: 297 da RNP e
+300 legítimas. Três transcrições da RNP não passaram pelos filtros dessa etapa;
+os motivos de cada exclusão serão registrados na auditoria final. Essas
+quantidades descrevem a base de dados, não o desempenho de qualquer modelo.
 
-Duplicatas exatas serão detectadas a partir do texto normalizado. Variações de um
-mesmo modelo de mensagem serão agrupadas por similaridade de TF--IDF de n-gramas
-de caracteres. Em seguida, as campanhas completas serão alocadas em 70\% para
-treinamento, 15\% para validação e 15\% para teste, evitando que uma mesma
-campanha apareça em partições diferentes.
+Para reduzir o risco de expor dados pessoais, nomes conhecidos, endereços de
+e-mail, telefones, CPF, URLs e outros identificadores foram substituídos por
+marcadores. Os programas não abriram links, executaram código nem leram o
+conteúdo de anexos. A origem, o período e as perdas em cada etapa serão
+documentados; somente contagens e resultados agregados poderão ser
+divulgados, sem publicar os textos privados.
+
+\subsection{Separação das mensagens}
+
+Antes da divisão dos dados, mensagens repetidas foram removidas. Também foram
+agrupadas mensagens muito parecidas, como versões de um mesmo golpe que mudam
+apenas nome, valor ou número de protocolo. A semelhança é estimada
+automaticamente a partir de pequenas sequências de caracteres; os grupos
+encontrados ainda precisam ser conferidos manualmente. Cada grupo fica inteiro
+em uma das partes da base. Assim, evitamos que um modelo encontre no teste uma
+cópia quase igual à que usou para aprender.
+
+A divisão de 70\% para treinamento, 15\% para validação e 15\% para teste é
+uma escolha metodológica deste projeto, não uma proporção retirada do artigo
+de 2019 ou uma medida da frequência real de golpes. A parte de treinamento
+serve para o programa aprender; a validação ajuda a decidir configurações; o
+teste é reservado para a avaliação final. No corpus atual, isso resultou em
+417 mensagens de treinamento, 90 de validação e 90 de teste. Os percentuais
+ficam aproximados porque mensagens do mesmo grupo não são separadas.
+
+A separação automática não resolve todos os problemas. Na base principal,
+as fraudes vieram da RNP e os e-mails legítimos vieram de uma única conta
+pessoal. Um programa poderia aprender diferenças de estilo entre
+essas origens, em vez de reconhecer uma fraude. Para investigar esse risco,
+serão examinados os erros e, se houver dados adequados, serão usados conjuntos
+externos que não participaram do treinamento: o Phishing Pot
+\cite{phishingpot}, com mensagens fraudulentas, e o arquivo da lista pública
+Ubuntu-BR \cite{ubuntubr}, com mensagens legítimas. Eles serão analisados
+separadamente, pois representam origens e períodos diferentes.
 
 \subsection{Modelos}
 
-Serão comparadas quatro abordagens: TF--IDF com Multinomial Naive Bayes, como
-reprodução aproximada do trabalho de 2019; TF--IDF com Regressão Logística;
-TF--IDF de palavras e caracteres com SVM linear calibrada; e ajuste supervisionado
-do BERTimbau-base. Todos os modelos usarão as mesmas partições do corpus. As
-decisões de configuração serão tomadas no treinamento e na validação, mantendo o
-teste isolado até o protocolo ser congelado.
+Para comparar os métodos, cada mensagem será apresentada aos modelos sem sua
+resposta correta. Os três métodos clássicos precisam primeiro transformar
+palavras em números. Será usado TF--IDF, uma forma de dar mais peso a termos
+que aparecem na mensagem, mas não são comuns em toda a coleção. Isso permite
+que os algoritmos trabalhem com o texto sem compreender a língua como uma
+pessoa. As quatro abordagens previstas são:
+
+\begin{itemize}
+  \item \textbf{Naive Bayes:} estima, a partir das palavras observadas nos
+  exemplos, qual das duas classes é mais provável. Servirá como referência
+  próxima à abordagem do estudo PHISHING-PT de 2019.
+  \item \textbf{Regressão Logística:} aprende pesos para os termos do texto e
+  combina esses pesos para estimar a chance de phishing.
+  \item \textbf{SVM linear:} procura uma separação entre os exemplos das duas
+  classes. Além de palavras, considera pequenas sequências de caracteres,
+  úteis quando um golpe altera a escrita de uma palavra.
+  \item \textbf{BERTimbau:} é um modelo pré-treinado em português que considera
+  as palavras em seu contexto. Será ajustado com as mensagens rotuladas para
+  produzir uma das duas classes; aqui ele não será usado para gerar texto.
+\end{itemize}
+
+As rotinas de treinamento e um protótipo local já foram implementados e
+testados com mensagens fictícias. Isso verifica se o programa funciona, mas
+não informa qual modelo é melhor nos e-mails do estudo: esses experimentos
+ainda não foram feitos. Todos serão avaliados sobre o mesmo conjunto de teste.
+Antes da avaliação definitiva, será corrigida uma diferença da implementação
+inicial: os modelos clássicos atualmente aprendem com treino e validação
+juntos, enquanto o BERTimbau usa a validação para escolher a melhor versão
+treinada. A comparação final deverá adotar uma regra coerente para todos.
+
+Existe ainda código exploratório para pedir a uma LLM generativa que leia uma
+mensagem e escreva sua classificação. Essa alternativa é diferente do uso do
+BERTimbau descrito acima. Sua inclusão no experimento principal será decidida
+com o orientador, considerando prazo e recursos computacionais. Agentes
+autônomos e inspeção de páginas abertas pelos links não estão previstos.
 
 \subsection{Avaliação e análise de erros}
 
-As métricas principais serão \textit{recall} e F1 da classe phishing. Também
-serão apresentados precisão, macro-F1, área sob a curva precisão--recall,
-acurácia balanceada e matriz de confusão. Intervalos de confiança de 95\% serão
-estimados por \textit{bootstrap}, e as principais comparações pareadas no mesmo
-teste utilizarão o teste exato de McNemar.
+Na avaliação, a resposta do modelo será comparada à classe conhecida de cada
+mensagem. Um golpe corretamente identificado é um \textit{verdadeiro positivo};
+um golpe classificado como legítimo é um \textit{falso negativo}. Um e-mail
+legítimo sinalizado como golpe é um \textit{falso positivo}; quando é reconhecido
+como legítimo, temos um \textit{verdadeiro negativo}. A matriz de confusão
+apresentará essas quatro contagens. A palavra positivo designa sempre a
+classe phishing, não um resultado bom.
 
-Além da visão balanceada, será construído um cenário de estresse com 13\% de
-phishing, sem apresentar essa proporção como prevalência atual. Os testes externos
-serão reportados por fonte: o Phishing Pot permitirá medir o recall em outra
-origem de phishing, enquanto a lista Ubuntu-BR permitirá medir a taxa de falsos
-alertas em uma fonte pública legítima. A diferença temporal da lista será
-explicitada, e as duas fontes não serão combinadas como se formassem uma amostra
-aleatória.
+O \textit{recall} de phishing será a principal medida de segurança: divide o
+número de golpes detectados pelo total de golpes do teste. Se houver dez
+golpes e oito forem detectados, o recall será de 80\%. A escolha dessa medida
+vem do problema estudado, pois um golpe apresentado como legítimo pode causar
+prejuízo. A \textit{precisão} divide os alertas corretos pelo total de alertas
+emitidos. Por exemplo, se o programa emitir dez alertas, mas somente oito
+forem golpes, a precisão será de 80\%. Ela mostra o custo dos falsos alarmes
+para quem usa o sistema. A medida F1 reúne as duas medidas: é calculada por
+\(2PR/(P+R)\), sendo \(P\) a precisão e \(R\) o recall. Seu valor cai quando
+uma das duas é baixa. Assim, um modelo não parecerá bom apenas por alertar
+sobre quase todas as mensagens.
 
-Falsos negativos e falsos positivos serão examinados individualmente, com atenção
-a mensagens legítimas que contenham urgência ou links. O estudo linguístico
-distinguirá recursos persuasivos --- urgência, medo, autoridade e benefício ---
-das ações solicitadas --- clicar, abrir anexo, responder, pagar ou fornecer
-dados. Uma amostra de pelo menos 100 mensagens será revisada manualmente para
-validar essa análise.
+Também serão informadas medidas complementares. A macro-F1 é a média da F1
+calculada separadamente para phishing e para mensagens legítimas, dando o
+mesmo peso às duas classes. A acurácia balanceada é a média do percentual de
+acertos dentro de cada classe. A precisão média, ou AP, resume como precisão
+e recall mudam quando alteramos o limite usado para emitir um alerta. A
+acurácia comum, percentual total de acertos, será mostrada, mas não analisada
+sozinha: em uma coleção com poucos golpes, um sistema que sempre prevê a
+classe legítima poderia acertar muitas mensagens e deixar passar todas as
+fraudes. Essas métricas não vêm prontas do artigo de 2019; foram escolhidas
+para responder à pergunta deste projeto e serão calculadas a partir das
+previsões no conjunto de teste.
+
+Como o teste tem um número limitado de mensagens, as métricas principais
+serão acompanhadas de intervalos de confiança de 95\%. O valor de 95\% é uma
+convenção estatística escolhida para expressar incerteza, e não significa que
+o modelo acerta 95\% dos e-mails. O programa repetirá mil vezes uma seleção
+de mensagens do teste, permitindo repetições e preservando a quantidade de
+cada classe; em cada seleção, recalculará as métricas. Esse procedimento é
+chamado \textit{bootstrap}. Para construir o intervalo, serão descartados os
+2,5\% menores e os 2,5\% maiores valores obtidos; os dois valores que
+delimitam a parte restante serão os limites apresentados. Como as
+reamostragens partem do mesmo teste pequeno, o intervalo
+não elimina as limitações da base.
+
+Para comparar dois modelos, será usado ainda o teste de McNemar. Ele observa
+as mesmas mensagens e conta os casos em que apenas um dos modelos acertou.
+Isso permite investigar se a diferença entre eles vai além de uma simples
+diferença nas porcentagens gerais. A comparação só será feita após fixar as
+regras do experimento, sem escolher configurações com base no resultado final
+do teste.
+
+Poderá haver uma análise exploratória com outras proporções de phishing para
+mostrar como elas alteram a interpretação dos alertas. Nenhuma proporção
+simulada será apresentada como frequência real de golpes sem uma fonte que
+a sustente. O teste externo será feito por origem: mensagens de phishing do
+Phishing Pot permitem medir quantos golpes são reconhecidos, enquanto
+mensagens legítimas da lista Ubuntu-BR permitem medir quantos alertas falsos
+são gerados. Como cada uma dessas fontes contém uma classe e um período
+próprios, seus resultados não serão misturados como se fossem uma amostra
+única e aleatória.
+
+Por fim, serão lidos os casos em que os modelos errarem, especialmente
+golpes não detectados e e-mails legítimos com urgência ou links. Um tom
+urgente, isoladamente, não define phishing. A análise distinguirá a forma
+de persuadir (por exemplo, medo ou autoridade) da ação solicitada (como
+clicar, pagar ou fornecer dados). A intenção é revisar manualmente pelo
+menos 100 mensagens do corpus para conferir essa análise. O número é uma
+meta de trabalho escolhida para ser viável no prazo disponível, não uma
+exigência do estudo de 2019. Se a auditoria reduzir a quantidade de exemplos
+adequados, será informada a quantidade efetivamente revisada.
 
 \section{Plano de trabalho}
 
-As atividades previstas são:
+O trabalho seguirá as etapas abaixo. A coleta e os programas iniciais já
+foram feitos; as próximas etapas incluem conferir a base, treinar os modelos
+com as mensagens reais e escrever os resultados. Os resultados mencionados
+neste documento ainda não são desempenho dos modelos.
 
 \begin{enumerate}[itemsep=0.25em]
-  \item \label{et:revisao} revisão bibliográfica e confirmação das normas do anteprojeto e do TCC;
-  \item \label{et:dados} aquisição, inventário, licenciamento e auditoria inicial das fontes de dados;
-  \item \label{et:preparo} implementação e validação do parser, anonimização, filtro de idioma e deduplicação;
-  \item \label{et:classicos} análise exploratória, treinamento e validação dos modelos clássicos;
-  \item \label{et:bert} ajuste e avaliação do BERTimbau;
-  \item \label{et:externo} testes externos, análise estatística e inspeção dos erros;
-  \item \label{et:prototipo} validação do protótipo e revisão manual dos padrões linguísticos;
-  \item \label{et:escrita} redação e revisão contínuas da monografia; e
-  \item \label{et:final} consolidação dos resultados, revisão e preparação da apresentação.
+  \item \label{et:anteprojeto} revisar e apresentar o anteprojeto em outubro de 2026;
+  \item \label{et:revisao} estudar os trabalhos relacionados e confirmar as regras de apresentação do TCC;
+  \item \label{et:dados} conferir a qualidade das mensagens e verificar as condições de uso das fontes externas;
+  \item \label{et:preparo} testar novamente os programas que leem os e-mails, ocultam dados pessoais, identificam o idioma e removem repetições;
+  \item \label{et:classicos} examinar a base e treinar e avaliar os três métodos clássicos;
+  \item \label{et:bert} treinar e avaliar o BERTimbau com as mesmas regras de comparação;
+  \item \label{et:externo} testar em mensagens de outras fontes e estudar em quais casos os modelos erram;
+  \item \label{et:prototipo} testar a demonstração local e revisar manualmente os padrões de escrita dos golpes;
+  \item \label{et:escrita} escrever e revisar a monografia ao longo do projeto; e
+  \item \label{et:final} reunir os resultados, fazer a revisão final e preparar a apresentação.
 \end{enumerate}
 
 \subsection{Cronograma}
 
-A Tabela~\ref{tab:cronograma} apresenta um cronograma de doze semanas, organizado
-por mês. As datas deverão ser ajustadas caso o calendário oficial da disciplina
-estabeleça outro prazo de entrega.
+A Tabela~\ref{tab:cronograma} apresenta o planejamento de outubro de 2026 a
+abril de 2027. A apresentação do anteprojeto está prevista para 23 de outubro
+de 2026, com envio dos slides à direção até 18 de outubro. A entrega do TCC
+está prevista para março ou abril de 2027, conforme definição do calendário
+oficial da disciplina e revisão com o orientador.
 
 \begin{table}[htbp]
   \centering
   \small
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{|p{8.2cm}|c|c|c|c|}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|p{6.4cm}|*{4}{>{\centering\arraybackslash}p{1.9cm}|}}
     \hline
-    \textbf{Etapas} & \textbf{SET} & \textbf{OUT} & \textbf{NOV} & \textbf{DEZ} \\
+    \textbf{Etapas} & \textbf{OUT/26} & \textbf{NOV--DEZ/26} & \textbf{JAN--FEV/27} & \textbf{MAR--ABR/27} \\
+    \hline
+    \ref{et:anteprojeto} Anteprojeto e apresentação
+      & \cellcolor{gray!50} & & & \\
     \hline
     \ref{et:revisao} Revisão bibliográfica e normas
       & \cellcolor{gray!50} & \cellcolor{gray!50} & & \\
     \hline
-    \ref{et:dados} Aquisição e auditoria dos dados
+    \ref{et:dados} Conferência dos dados e fontes externas
       & \cellcolor{gray!50} & \cellcolor{gray!50} & & \\
     \hline
-    \ref{et:preparo} Preparação, anonimização e deduplicação
-      & & \cellcolor{gray!50} & & \\
+    \ref{et:preparo} Validação da preparação dos dados
+      & \cellcolor{gray!50} & \cellcolor{gray!50} & & \\
     \hline
-    \ref{et:classicos} Análise exploratória e modelos clássicos
+    \ref{et:classicos} Primeiros testes e modelos clássicos
       & & \cellcolor{gray!50} & \cellcolor{gray!50} & \\
     \hline
     \ref{et:bert} Ajuste e avaliação do BERTimbau
@@ -289,38 +410,35 @@ estabeleça outro prazo de entrega.
     \ref{et:externo} Testes externos e análise de erros
       & & & \cellcolor{gray!50} & \cellcolor{gray!50} \\
     \hline
-    \ref{et:prototipo} Protótipo e revisão linguística
-      & & & \cellcolor{gray!50} & \cellcolor{gray!50} \\
+    \ref{et:prototipo} Demonstração e revisão das mensagens
+      & & \cellcolor{gray!50} & \cellcolor{gray!50} & \cellcolor{gray!50} \\
     \hline
     \ref{et:escrita} Escrita da monografia
       & \cellcolor{gray!50} & \cellcolor{gray!50} & \cellcolor{gray!50} & \cellcolor{gray!50} \\
     \hline
-    \ref{et:final} Revisão e apresentação
+    \ref{et:final} Revisão, entrega e apresentação do TCC
       & & & & \cellcolor{gray!50} \\
     \hline
   \end{tabular}
-  \caption{Cronograma provisório de execução das atividades.}
+  \caption{Cronograma provisório de outubro de 2026 a abril de 2027.}
   \label{tab:cronograma}
 \end{table}
 
 \section{Conclusão}
 
-Este anteprojeto propõe uma atualização da investigação sobre filtragem de
-phishing em português, comparando modelos clássicos com o BERTimbau. A contribuição
-esperada não se limita à obtenção da maior acurácia: inclui a construção de um
-protocolo reproduzível, a prevenção de vazamento entre campanhas, a avaliação de
-generalização e a análise dos erros mais relevantes para o usuário.
+O objetivo deste trabalho é verificar se o BERTimbau reconhece melhor os
+e-mails de phishing em português do que métodos mais simples. Não basta contar
+o total de acertos: é importante saber quantos golpes passaram despercebidos
+e quantos e-mails legítimos receberam um alerta indevido. Por isso, os mesmos
+e-mails de teste serão usados para comparar os modelos, e os erros serão lidos
+individualmente.
 
-Ao restringir o núcleo do trabalho à classificação binária e à análise estática
-do e-mail, pretende-se manter um escopo executável no período previsto. Os
-resultados permitirão discutir em quais condições a complexidade adicional do
-BERTimbau é justificada e em quais situações métodos clássicos
-permanecem competitivos. Independentemente de qual abordagem obtenha o melhor
-resultado, a comparação controlada e a documentação de limitações deverão
-contribuir para estudos futuros de segurança e Processamento de Linguagem Natural
-em português.
+O conjunto de mensagens já está preparado. Faltam treinar os modelos,
+compará-los nos dados reais e verificar como se saem com e-mails de outras
+fontes. O foco ficará no texto; a análise de sites indicados por links e o
+uso de agentes autônomos ficam para estudos futuros. Mesmo que o BERTimbau
+não seja o melhor, a comparação mostrará os acertos e limites de cada método.
 
-\newpage
 \bibliographystyle{abntex2-alf}
 \bibliography{bibliografia}
 

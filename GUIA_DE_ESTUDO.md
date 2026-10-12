@@ -83,6 +83,7 @@ versionados.
 Checklist:
 
 - Os dados brutos estão fora do Git?
+- Se estiverem no projeto, você aceita a sincronização pelo OneDrive? O `.gitignore` não a bloqueia.
 - As URLs e os identificadores pessoais foram substituídos por marcadores?
 - Nome, remetente, destinatário, telefone e identificadores foram auditados?
 - A licença permite o uso planejado e a forma de divulgação?
@@ -130,10 +131,12 @@ Leia `assign_campaigns` e `grouped_split` em `src/tcc_phishing/prepare.py`.
 Após preparar o corpus, verifique:
 
 ```powershell
-python -c "import pandas as pd; d=pd.read_csv('data/processed/corpus.csv'); print(pd.crosstab(d.split,d.label)); print(d.groupby('campaign_id').split.nunique().max())"
+python -c "import pandas as pd; d=pd.read_csv('data/processed/corpus.csv'); print(pd.crosstab(d['split'],d['label'])); m=d[d['split']!='external']; print(m.groupby('campaign_id')['split'].nunique().max())"
 ```
 
-O último valor deve ser `1`. Inspecione ainda as maiores campanhas e exemplos
+O comando filtra `split != 'external'`, pois os IDs de campanha da base externa
+são gerados separadamente e podem coincidir com IDs da base principal. Na base
+principal, o último valor deve ser `1`. Inspecione ainda as maiores campanhas e exemplos
 próximos do limiar de similaridade. O agrupamento automático precisa de auditoria.
 
 ## 6. Aprenda os modelos clássicos primeiro
@@ -191,10 +194,10 @@ estudados para executar o protocolo atual.
 Crie um ambiente e instale o projeto:
 
 ```powershell
-C:\Users\giuli\AppData\Local\Python\bin\python.exe -m venv .venv
-.venv\Scripts\Activate.ps1
+& 'C:\Users\giuli\AppData\Local\Python\bin\python.exe' -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -e ".[app,dev]"
+python -m pip install -e ".[app,dev,data]"
 ```
 
 Execute os testes e o fluxo de demonstração:
@@ -211,6 +214,8 @@ streamlit run streamlit_app.py
 
 Confira `metrics.json`, `predictions.csv` e `errors.csv`. Resultados dessa base
 sintética validam o encadeamento do software, não a hipótese científica.
+No Streamlit, altere o campo lateral do artefato para `artifacts/demo-nb.joblib`;
+o padrão `artifacts/svm.joblib` ainda não existe após somente a demonstração.
 
 ## 10. Execute o protocolo real sem olhar o teste
 
