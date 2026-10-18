@@ -87,10 +87,9 @@ phishing classificados como legítimos quando comparado aos métodos clássicos?
 Também serão investigadas a capacidade de generalização para fontes diferentes e
 os padrões linguísticos mais frequentes nos erros. O escopo principal ficará
 restrito à classificação do texto do e-mail e à identificação das ações
-solicitadas nas mensagens. A eventual comparação exploratória com uma LLM
-generativa aberta será discutida com o orientador antes de integrar o protocolo.
-Agentes, análise de páginas externas ou JavaScript e integração direta com
-provedores de e-mail permanecem fora do núcleo deste anteprojeto.
+solicitadas nas mensagens. A comparação com modelos generativos de linguagem,
+o uso de agentes, a análise de páginas externas ou JavaScript e a integração
+direta com provedores de e-mail ficam para trabalhos futuros.
 
 \section{Justificativa e objetivos}
 
@@ -203,9 +202,7 @@ casos difíceis, como avisos legítimos com urgência ou links. Os textos pessoa
 não serão publicados.
 
 Depois da preparação, o corpus principal tem 597 mensagens: 297 da RNP e
-300 legítimas. Três transcrições da RNP não passaram pelos filtros dessa etapa;
-os motivos de cada exclusão serão registrados na auditoria final. Essas
-quantidades descrevem a base de dados, não o desempenho de qualquer modelo.
+300 legítimas.
 
 Para reduzir o risco de expor dados pessoais, nomes conhecidos, endereços de
 e-mail, telefones, CPF, URLs e outros identificadores foram substituídos por
@@ -216,13 +213,10 @@ divulgados, sem publicar os textos privados.
 
 \subsection{Separação das mensagens}
 
-Antes da divisão dos dados, mensagens repetidas foram removidas. Também foram
-agrupadas mensagens muito parecidas, como versões de um mesmo golpe que mudam
-apenas nome, valor ou número de protocolo. A semelhança é estimada
-automaticamente a partir de pequenas sequências de caracteres; os grupos
-encontrados ainda precisam ser conferidos manualmente. Cada grupo fica inteiro
-em uma das partes da base. Assim, evitamos que um modelo encontre no teste uma
-cópia quase igual à que usou para aprender.
+Mensagens repetidas foram removidas, e mensagens muito semelhantes foram
+mantidas na mesma parte da base. Isso evita avaliar os modelos com versões
+quase iguais às mensagens usadas no treinamento, o que poderia dar uma
+impressão exagerada de seu desempenho.
 
 A divisão de 70\% para treinamento, 15\% para validação e 15\% para teste é
 uma escolha metodológica deste projeto, não uma proporção retirada do artigo
@@ -244,41 +238,62 @@ separadamente, pois representam origens e períodos diferentes.
 
 \subsection{Modelos}
 
-Para comparar os métodos, cada mensagem será apresentada aos modelos sem sua
-resposta correta. Os três métodos clássicos precisam primeiro transformar
-palavras em números. Será usado TF--IDF, uma forma de dar mais peso a termos
-que aparecem na mensagem, mas não são comuns em toda a coleção. Isso permite
-que os algoritmos trabalhem com o texto sem compreender a língua como uma
-pessoa. As quatro abordagens previstas são:
+O trabalho não pretende criar um algoritmo novo. O artigo PHISHING-PT, de
+\citeonline{scaravelli2019}, avaliou seis classificadores de texto, entre
+eles Multinomial Naive Bayes, Regressão Logística e SVM.
+Esses três foram escolhidos para a comparação principal porque permitem
+retomar parte do estudo anterior sem repetir todos os seus experimentos.
+O quarto modelo, BERTimbau, foi apresentado posteriormente por
+\citeonline{souza2020bertimbau} e não constava do artigo de 2019.
+
+Durante o treinamento, os modelos recebem exemplos de e-mails acompanhados
+da indicação de quais são legítimos e quais são golpes. Eles usam esses
+exemplos para aprender a classificar outras mensagens. Na avaliação final,
+recebem os textos do conjunto de teste sem a resposta correta; suas previsões
+são então comparadas às respostas reservadas para esse teste.
+
+Para os três métodos clássicos, é preciso transformar o texto em números.
+Neste trabalho será usado TF--IDF: cada mensagem vira uma lista de pesos
+associados às palavras, com menor destaque para termos comuns em quase todos
+os e-mails. O PHISHING-PT usou uma representação do tipo \textit{bag-of-words},
+baseada na ocorrência ou frequência das palavras. Portanto, nossa comparação
+retoma os algoritmos do artigo, mas não reproduz exatamente a preparação dos
+textos feita em 2019. O papel de cada modelo será o seguinte:
 
 \begin{itemize}
-  \item \textbf{Naive Bayes:} estima, a partir das palavras observadas nos
-  exemplos, qual das duas classes é mais provável. Servirá como referência
-  próxima à abordagem do estudo PHISHING-PT de 2019.
-  \item \textbf{Regressão Logística:} aprende pesos para os termos do texto e
-  combina esses pesos para estimar a chance de phishing.
-  \item \textbf{SVM linear:} procura uma separação entre os exemplos das duas
-  classes. Além de palavras, considera pequenas sequências de caracteres,
-  úteis quando um golpe altera a escrita de uma palavra.
-  \item \textbf{BERTimbau:} é um modelo pré-treinado em português que considera
-  as palavras em seu contexto. Será ajustado com as mensagens rotuladas para
-  produzir uma das duas classes; aqui ele não será usado para gerar texto.
+  \item \textbf{Multinomial Naive Bayes:} observa quais palavras aparecem com
+  mais frequência nos exemplos de cada classe e, com base nisso, estima se
+  uma nova mensagem tem maior chance de ser phishing ou legítima. É a
+  principal referência clássica do PHISHING-PT, que o apontou como uma opção
+  adequada entre os métodos avaliados.
+  \item \textbf{Regressão Logística:} aprende um peso para cada característica
+  do texto. Algumas podem aumentar e outras diminuir a estimativa de que
+  uma mensagem seja phishing. Foi avaliada no artigo de 2019 e oferece uma
+  segunda comparação clássica com o Naive Bayes.
+  \item \textbf{SVM linear:} aprende uma fronteira matemática entre
+  os exemplos das duas classes. Também apareceu no PHISHING-PT. Na nossa
+  implementação, além de palavras, ela considera pequenos trechos de palavras,
+  o que pode ajudar a lidar com alterações na escrita usadas em golpes.
+  \item \textbf{BERTimbau:} é um modelo que já passou por uma etapa de
+  aprendizado com muitos textos em português. Diferentemente dos métodos
+  acima, representa uma palavra considerando as demais palavras da mensagem.
+  Ele será ajustado com os e-mails do estudo para responder apenas
+  ``phishing'' ou ``legítimo''. Sua inclusão permitirá verificar se essa
+  leitura contextual traz alguma vantagem; não se presume que será melhor.
 \end{itemize}
 
-As rotinas de treinamento e um protótipo local já foram implementados e
-testados com mensagens fictícias. Isso verifica se o programa funciona, mas
-não informa qual modelo é melhor nos e-mails do estudo: esses experimentos
-ainda não foram feitos. Todos serão avaliados sobre o mesmo conjunto de teste.
-Antes da avaliação definitiva, será corrigida uma diferença da implementação
-inicial: os modelos clássicos atualmente aprendem com treino e validação
-juntos, enquanto o BERTimbau usa a validação para escolher a melhor versão
-treinada. A comparação final deverá adotar uma regra coerente para todos.
+Os programas para treinar os modelos e fazer uma demonstração local já foram
+criados e testados com exemplos fictícios. Os testes com as mensagens reais
+do estudo ainda serão realizados. Antes de comparar os resultados, será
+definido um procedimento de treinamento e validação adequado para todos os
+modelos. A avaliação final usará o mesmo conjunto de teste, mantido separado
+até essa etapa.
 
-Existe ainda código exploratório para pedir a uma LLM generativa que leia uma
-mensagem e escreva sua classificação. Essa alternativa é diferente do uso do
-BERTimbau descrito acima. Sua inclusão no experimento principal será decidida
-com o orientador, considerando prazo e recursos computacionais. Agentes
-autônomos e inspeção de páginas abertas pelos links não estão previstos.
+Uma comparação com LLMs generativas, capazes de produzir uma resposta em texto,
+fica para trabalhos futuros. Esse uso seria diferente do BERTimbau empregado
+aqui apenas para escolher entre duas classes. Também não fazem parte desta
+etapa o uso de agentes autônomos nem a inspeção das páginas indicadas pelos
+links dos e-mails.
 
 \subsection{Avaliação e análise de erros}
 
@@ -290,68 +305,51 @@ como legítimo, temos um \textit{verdadeiro negativo}. A matriz de confusão
 apresentará essas quatro contagens. A palavra positivo designa sempre a
 classe phishing, não um resultado bom.
 
-O \textit{recall} de phishing será a principal medida de segurança: divide o
-número de golpes detectados pelo total de golpes do teste. Se houver dez
-golpes e oito forem detectados, o recall será de 80\%. A escolha dessa medida
-vem do problema estudado, pois um golpe apresentado como legítimo pode causar
-prejuízo. A \textit{precisão} divide os alertas corretos pelo total de alertas
-emitidos. Por exemplo, se o programa emitir dez alertas, mas somente oito
-forem golpes, a precisão será de 80\%. Ela mostra o custo dos falsos alarmes
-para quem usa o sistema. A medida F1 reúne as duas medidas: é calculada por
-\(2PR/(P+R)\), sendo \(P\) a precisão e \(R\) o recall. Seu valor cai quando
-uma das duas é baixa. Assim, um modelo não parecerá bom apenas por alertar
-sobre quase todas as mensagens.
+O \textit{recall} mostra quantos dos golpes presentes no teste foram
+identificados. Se o teste tiver dez golpes e o programa reconhecer oito, o
+recall será de 80\%; os outros dois passaram despercebidos. Já a
+\textit{precisão} mostra quantos alertas emitidos eram golpes de verdade. Se
+o programa emitir dez alertas e oito estiverem corretos, a precisão também
+será de 80\%; os dois restantes serão alarmes falsos. A medida F1 combina
+recall e precisão, pois é importante detectar golpes sem acusar
+indevidamente muitos e-mails legítimos.
 
-Também serão informadas medidas complementares. A macro-F1 é a média da F1
-calculada separadamente para phishing e para mensagens legítimas, dando o
-mesmo peso às duas classes. A acurácia balanceada é a média do percentual de
-acertos dentro de cada classe. A precisão média, ou AP, resume como precisão
-e recall mudam quando alteramos o limite usado para emitir um alerta. A
-acurácia comum, percentual total de acertos, será mostrada, mas não analisada
-sozinha: em uma coleção com poucos golpes, um sistema que sempre prevê a
-classe legítima poderia acertar muitas mensagens e deixar passar todas as
-fraudes. Essas métricas não vêm prontas do artigo de 2019; foram escolhidas
-para responder à pergunta deste projeto e serão calculadas a partir das
-previsões no conjunto de teste.
+Outras medidas ajudarão a conferir se um bom resultado em phishing não
+esconde um resultado ruim nos e-mails legítimos. A macro-F1 dá o mesmo peso
+à F1 de cada classe; a acurácia balanceada faz isso com os percentuais de
+acerto. A precisão média (AP) mostra como os alertas mudam quando se exige
+mais ou menos certeza do programa. Também será informado o percentual total
+de acertos, mas ele não será usado sozinho: um programa que chama tudo de
+legítimo pode acertar muito e, ainda assim, deixar passar todos os golpes.
+O artigo de 2019 já usou precisão, recall, acurácia e F1. Aqui essas medidas
+serão calculadas para a nossa base, junto com as análises complementares.
 
-Como o teste tem um número limitado de mensagens, as métricas principais
-serão acompanhadas de intervalos de confiança de 95\%. O valor de 95\% é uma
-convenção estatística escolhida para expressar incerteza, e não significa que
-o modelo acerta 95\% dos e-mails. O programa repetirá mil vezes uma seleção
-de mensagens do teste, permitindo repetições e preservando a quantidade de
-cada classe; em cada seleção, recalculará as métricas. Esse procedimento é
-chamado \textit{bootstrap}. Para construir o intervalo, serão descartados os
-2,5\% menores e os 2,5\% maiores valores obtidos; os dois valores que
-delimitam a parte restante serão os limites apresentados. Como as
-reamostragens partem do mesmo teste pequeno, o intervalo
-não elimina as limitações da base.
+O conjunto de teste atual tem 90 mensagens. Com esse tamanho, poucos acertos
+ou erros a mais podem alterar bastante as porcentagens. Para mostrar essa
+incerteza, o programa fará mil novos sorteios de mensagens do próprio teste
+e recalculará as medidas em cada um. Uma mensagem poderá aparecer mais de
+uma vez no sorteio; esse procedimento se chama \textit{bootstrap}. Os
+resultados formarão uma faixa chamada intervalo de confiança de 95\%. Esse
+95\% não é uma taxa de acerto e a faixa não elimina as limitações de um
+teste pequeno.
 
-Para comparar dois modelos, será usado ainda o teste de McNemar. Ele observa
-as mesmas mensagens e conta os casos em que apenas um dos modelos acertou.
-Isso permite investigar se a diferença entre eles vai além de uma simples
-diferença nas porcentagens gerais. A comparação só será feita após fixar as
-regras do experimento, sem escolher configurações com base no resultado final
-do teste.
+Também compararemos dois modelos nos mesmos e-mails: quantas vezes apenas
+um deles acertou? O teste de McNemar usa essas diferenças para ajudar a
+avaliar a comparação. As configurações dos modelos serão definidas antes
+de consultar os resultados do conjunto de teste.
 
-Poderá haver uma análise exploratória com outras proporções de phishing para
-mostrar como elas alteram a interpretação dos alertas. Nenhuma proporção
-simulada será apresentada como frequência real de golpes sem uma fonte que
-a sustente. O teste externo será feito por origem: mensagens de phishing do
-Phishing Pot permitem medir quantos golpes são reconhecidos, enquanto
-mensagens legítimas da lista Ubuntu-BR permitem medir quantos alertas falsos
-são gerados. Como cada uma dessas fontes contém uma classe e um período
-próprios, seus resultados não serão misturados como se fossem uma amostra
-única e aleatória.
+Como nossa base tem aproximadamente a mesma quantidade de golpes e e-mails
+legítimos, poderemos simular conjuntos com menos golpes para observar o
+efeito sobre os alertas. Isso não será apresentado como a frequência real
+de phishing. Também pretendemos testar mensagens de outras fontes: com o
+Phishing Pot, veremos quantos golpes são reconhecidos; com a lista Ubuntu-BR,
+quantos e-mails legítimos são acusados por engano. Os resultados dessas duas
+fontes serão apresentados separadamente, pois uma contém golpes e a outra,
+mensagens legítimas.
 
-Por fim, serão lidos os casos em que os modelos errarem, especialmente
-golpes não detectados e e-mails legítimos com urgência ou links. Um tom
-urgente, isoladamente, não define phishing. A análise distinguirá a forma
-de persuadir (por exemplo, medo ou autoridade) da ação solicitada (como
-clicar, pagar ou fornecer dados). A intenção é revisar manualmente pelo
-menos 100 mensagens do corpus para conferir essa análise. O número é uma
-meta de trabalho escolhida para ser viável no prazo disponível, não uma
-exigência do estudo de 2019. Se a auditoria reduzir a quantidade de exemplos
-adequados, será informada a quantidade efetivamente revisada.
+Por fim, examinaremos manualmente as mensagens classificadas incorretamente
+e uma amostra de outras mensagens, para identificar formas de persuasão e
+ações solicitadas nos golpes.
 
 \section{Plano de trabalho}
 
@@ -426,18 +424,28 @@ oficial da disciplina e revisão com o orientador.
 
 \section{Conclusão}
 
-O objetivo deste trabalho é verificar se o BERTimbau reconhece melhor os
-e-mails de phishing em português do que métodos mais simples. Não basta contar
-o total de acertos: é importante saber quantos golpes passaram despercebidos
-e quantos e-mails legítimos receberam um alerta indevido. Por isso, os mesmos
-e-mails de teste serão usados para comparar os modelos, e os erros serão lidos
-individualmente.
+O objetivo geral deste TCC é investigar como identificar e-mails de phishing
+em português a partir do texto das mensagens. Em particular, queremos saber
+se o BERTimbau, que considera o contexto das palavras, oferece alguma vantagem
+sobre métodos clássicos já usados no estudo PHISHING-PT. A comparação não
+buscará apenas o maior número de acertos: também importam os golpes que
+passam despercebidos e os e-mails legítimos que recebem alertas indevidos.
 
-O conjunto de mensagens já está preparado. Faltam treinar os modelos,
-compará-los nos dados reais e verificar como se saem com e-mails de outras
-fontes. O foco ficará no texto; a análise de sites indicados por links e o
-uso de agentes autônomos ficam para estudos futuros. Mesmo que o BERTimbau
-não seja o melhor, a comparação mostrará os acertos e limites de cada método.
+Para responder a essa pergunta, partiremos do conjunto de mensagens já
+preparado. Treinaremos Naive Bayes, Regressão Logística, SVM e BERTimbau,
+reservando as mesmas mensagens de teste para a avaliação final. Depois,
+examinaremos os erros e verificaremos, com mensagens de outras fontes, até
+que ponto os resultados se mantêm fora da base principal. Assim, poderemos
+entender não só qual modelo teve melhor desempenho, mas também quais tipos de
+mensagem cada um encontra mais dificuldade para classificar.
+
+Ao final, esperamos apresentar uma comparação clara, com as limitações da
+base e do método registradas. Se o BERTimbau reduzir os golpes não detectados,
+o estudo mostrará em que condições isso ocorreu; se não reduzir, também será
+importante saber quando os métodos clássicos continuam competitivos. O foco
+deste TCC ficará na análise do texto dos e-mails. A comparação com LLMs
+generativas, a inspeção de sites indicados por links e o uso de agentes
+autônomos poderão ser investigados em trabalhos futuros.
 
 \bibliographystyle{abntex2-alf}
 \bibliography{bibliografia}
