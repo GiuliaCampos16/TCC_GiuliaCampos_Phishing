@@ -20,7 +20,7 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/logging_utils.py](../src/tcc_phishing/logging_utils.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv`, `datetime`, `json`, `logging`, `openpyxl`, `openpyxl.styles`, `openpyxl.worksheet.table`, `pathlib`, `tcc_phishing.logging_utils`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv`, `datetime`, `json`, `logging`, `openpyxl`, `openpyxl.cell.cell`, `openpyxl.styles`, `openpyxl.styles.fills`, `openpyxl.styles.fonts`, `openpyxl.workbook.workbook`, `openpyxl.worksheet.table`, `openpyxl.worksheet.worksheet`, `pathlib`, `tcc_phishing.logging_utils`, `typing`.
 
 ## Funções e classes
 
@@ -28,12 +28,12 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv
 |---|---|
 | `read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]` | Lê cabeçalho e linhas CSV usando UTF-8 com BOM. |
 | `safe_cell(value: str) -> str` | Prefixa texto que poderia virar fórmula de planilha. |
-| `style_header(sheet) -> None` | Aplica preenchimento, fonte e alinhamento no cabeçalho XLSX. |
+| `style_header(sheet: Worksheet) -> None` | Aplica preenchimento, fonte e alinhamento no cabeçalho XLSX. |
 | `add_data_sheet(workbook: Workbook, name: str, path: Path) -> None` | Monta aba tabular com estilos, filtros e hyperlinks da fonte. |
 | `build(dataset: Path, audit: Path, metadata: Path, output: Path) -> None` | Monta as quatro abas da planilha e salva XLSX. |
 | `main() -> None` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Parâmetros declarados
 

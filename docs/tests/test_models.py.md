@@ -20,18 +20,18 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/models.py](../src/tcc_phishing/models.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `pandas`, `pathlib`, `tcc_phishing.models`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `pandas`, `pathlib`, `tcc_phishing.models`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
 | `_corpus() -> pd.DataFrame` | Monta corpus sintético com atributos para testar modelos. |
-| `test_trains_saves_and_predicts_naive_bayes(tmp_path: Path)` | Treina/carrega NB e valida classes e probabilidades no corpus artificial. |
-| `test_trains_textual_logistic_regression(tmp_path: Path)` | Treina/carrega regressão logística e valida probabilidades. |
-| `test_trains_and_predicts_hybrid_without_in_sample_meta_features(tmp_path: Path)` | Exercita treino híbrido e valida as probabilidades dos modelos base. |
+| `test_trains_saves_and_predicts_naive_bayes(tmp_path: Path) -> None` | Treina/carrega NB e valida classes e probabilidades no corpus artificial. |
+| `test_trains_textual_logistic_regression(tmp_path: Path) -> None` | Treina/carrega regressão logística e valida probabilidades. |
+| `test_trains_and_predicts_hybrid_without_in_sample_meta_features(tmp_path: Path) -> None` | Exercita treino híbrido e valida as probabilidades dos modelos base. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

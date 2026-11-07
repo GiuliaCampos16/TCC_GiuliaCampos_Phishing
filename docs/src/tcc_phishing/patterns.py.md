@@ -24,7 +24,7 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `re`.
 |---|---|
 | `detect_patterns(text: str) -> dict[str, int]` | Indica quais categorias descritivas têm regex correspondente. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

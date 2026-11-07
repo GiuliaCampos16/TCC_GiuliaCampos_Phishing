@@ -26,7 +26,7 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `collections.abc
 | `anonymize_text(text: str, known_values: Iterable[str]=()) -> str` | Aplica marcadores de privacidade e substitui valores conhecidos. |
 | `normalize_for_deduplication(text: str) -> str` | Gera representação estável para comparar mensagens. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

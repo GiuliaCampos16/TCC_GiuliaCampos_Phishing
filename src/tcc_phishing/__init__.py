@@ -1,4 +1,5 @@
 """Ferramentas do TCC de detecção de phishing em português."""
 
-__version__ = "0.1.0"
+from __future__ import annotations
 
+__version__: str = "0.1.0"

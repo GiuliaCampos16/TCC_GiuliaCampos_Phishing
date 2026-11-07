@@ -6,7 +6,7 @@ Declara instalação, dependências, entrypoint e configuração dos testes.
 
 ## Papel e workflow
 
-pip usa setuptools/wheel para instalar o pacote a partir de src. project.scripts cria tcc-phishing apontando para cli.main. optional-dependencies agrupam app/data/bert/llm/dev; pytest usa tests e saída quiet por padrão.
+Mantém setuptools, layout src, versão e entrypoint. Extras data/presentation declaram Jinja2/openpyxl e Pillow. dev inclui mypy e stubs. tool.mypy verifica código próprio, scripts, testes e Streamlit com assinaturas completas, opcionais e avisos de casts/supressões. Dependências opcionais sem stubs têm exceções específicas; detalhes de dtypes NumPy são uma fronteira dinâmica, sem excluir módulos próprios ou pandas da verificação.
 
 ## Entradas e saídas
 
@@ -14,7 +14,7 @@ Entrada: metadados TOML para ferramentas de build/pip/pytest. Saída: pacote ins
 
 ## Dependências e integração
 
-Dependências base: joblib, langdetect, numpy, pandas, PyYAML, scikit-learn e scipy. Extras: app=streamlit; data=openpyxl; bert=accelerate/datasets/torch/transformers; llm=accelerate/torch/transformers; llm-cuda=bitsandbytes fora do Windows; llm-cpu=llama-cpp-python; dev=pytest/pytest-cov.
+Base e extras científicos permanecem iguais. data: openpyxl e Jinja2. presentation: Pillow. dev: pytest, pytest-cov, mypy, pandas-stubs, types-PyYAML e types-openpyxl. XeLaTeX/BibTeX/pdftoppm/fontes são ferramentas do sistema.
 
 ## Estrutura
 
@@ -22,15 +22,16 @@ Este arquivo não define uma API de funções Python. Seus campos, células ou e
 
 ## Falhas, limites e reexecução
 
-Instale extras apenas para a atividade correspondente. Scripts de apresentação também exigem Pillow/ferramentas externas, ainda sem extra dedicado; pandas.to_latex requer Jinja2. Não há configuração de verificador estático nesta etapa. Falhas de build/dependências são reportadas pelo pip.
+Instalação segue a compatibilidade de Python das dependências. A tipagem não exige instalar backends profundos. NumPy usa follow_imports=skip nas próprias stubs; o código do projeto continua verificado. A validação local usa Python 3.14; a sintaxe é conferida para Python 3.10, sem prometer execução em runtimes não disponíveis.
 
 ## Como executar
 
 Execute a partir da raiz do projeto, em ambiente com o pacote instalado. Consulte os pré-requisitos acima antes de rodar operações que gravam arquivos. Exemplos com dados reais são instruções futuras, não comprovação de execução.
 
 ```powershell
-python -m pip install -e ".[app,dev,data]"
+python -m pip install -e ".[app,dev,data,presentation]"
 python -m pytest
+python -m mypy
 ```
 
 Consulte o [TODO](../TODO.txt) para o estado da execução científica e próximos passos.

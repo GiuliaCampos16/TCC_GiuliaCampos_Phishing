@@ -88,10 +88,10 @@ PARCIALMENTE CONCLUÍDO
 [~] Planilha RNP descreve a fonte como externa, mas default.yaml usa role=main.
     Evidência: texto do resumo em build_rnp_workbook.py e configuração principal.
     Próximo: corrigir a descrição na etapa de revisão dos scripts/artefatos.
-[~] Dependências e portabilidade dos scripts acadêmicos.
-    Evidência: Pillow, fontes Windows, XeLaTeX/pdftoppm e exportação LaTeX por
-    pandas/Jinja2 usados; nem todos estão declarados nos extras do projeto.
-    Próximo: declarar um extra apropriado e tornar caminhos configuráveis.
+[x] Dependências Python e caminhos dos geradores acadêmicos declarados.
+    Evidência: extras presentation/data e opções source-dir/output-dir/font-dir.
+    Ferramentas externas e Arial continuam pré-requisitos documentados; não houve
+    compilação oficial nesta entrega. Nenhuma portabilidade não testada é presumida.
 
 PENDENTE — AUDITORIA E PROTOCOLO CIENTÍFICO
 
@@ -132,28 +132,40 @@ PENDENTE — AUDITORIA E PROTOCOLO CIENTÍFICO
 [ ] Revisar bibliografia, consistência metodológica, reprodução, normas e versão
     final de monografia/apresentação após concluir resultados científicos.
 
-PENDENTE — REFATORAÇÃO COMPLETA, EM ETAPAS
+REFATORAÇÃO COMPLETA — ETAPAS CONCLUÍDAS EM 07/11/2026
 
-Regra geral: seguir docs/CONVENCOES.md; preservar nomes públicos, comandos,
-colunas, rótulos, seeds e formatos dos modelos. Não alterar ciência junto de estilo.
-Cada grupo exige atualizar documentação, executar testes relevantes e registrar
-no TODO o que mudou e qualquer incompatibilidade deliberada.
+Regra geral: docs/CONVENCOES.md. Nomes públicos, comandos existentes, colunas,
+rótulos, seeds, hiperparâmetros e formatos de modelos foram preservados. Novas
+opções de caminhos nos geradores são aditivas e mantêm os defaults anteriores.
+Resumo de implementação e limites: docs/REFATORACAO.md.
 
-[ ] 1. Parsing e anonimização: email_parser, anonymize e testes; tipos de argumentos,
-    retornos, globais, locais e atributos; comentários sobre MIME, fallback e regex.
-[ ] 2. Preparação e padrões: leitores, filtros, união de campanhas e split; explicitar
-    estruturas/tipos e separar blocos de leitura, transformação, validação e gravação.
-[ ] 3. Modelos e avaliação: pipelines, calibração, híbrido, BERT/LLM, bootstrap e
-    McNemar; nomes claros, tipos e explicação de etapas estatísticas complexas.
-[ ] 4. CLI e Streamlit: reduzir repetição, separar entrada/preparo/inferência/saída,
-    tipar estruturas e manter compatibilidade de comandos e JSON.
-[ ] 5. Scripts e notebook: tipagem, legibilidade, parametrização de caminhos/fontes,
-    dependências externas, clareza de efeitos e segurança contra sobrescrita acidental.
-[ ] 6. Testes e configuração de análise estática: tipar fixtures/auxiliares,
-    revisar cobertura dos contratos e escolher ferramenta/rigor após a revisão.
-[ ] 7. Revisão final humana: ao menos uma linha em branco nas mudanças de contexto;
-    comentários que expliquem objetivo/razão, não apenas repitam a instrução.
-    Variáveis de for/desempacotamento terão anotações prévias quando necessário.
+[x] 1. Parsing e anonimização: argumentos, retornos, globais, locais e atributos
+    anotados; MIME/regex/fallbacks em blocos explícitos e diagnóstico sem conteúdo
+    privado. Evidência: código, páginas individuais e testes dos parsers.
+[x] 2. Preparação e padrões: leitura, filtros, seleção, campanhas, split e gravação
+    separados em auxiliares; critérios nomeados no lugar de lambdas e logs por
+    fonte/filtro/campanha. Evidência: corpus sintético exatamente igual à referência.
+[x] 3. Modelos e avaliação: TF-IDF compartilhado por fábrica de novos estimadores,
+    calibração/híbrido/estatística explicados; BERT separado em etapas; escrita de
+    relatórios reutilizada. Evidência: cinco modelos comparados a 1e-12; BERT/LLM
+    simulados. Uso de validação e limites de tokenização continuam como antes.
+[x] 4. CLI e Streamlit: inferência preparada em inference.py, com as colunas de cada
+    consumidor preservadas; construção dos comandos dividida; JSON separado dos
+    logs e códigos de saída mantidos. Evidência: testes CLI/inferência/entrypoints.
+[x] 5. Scripts e notebook: execução com logging centralizada; estruturas e bindings
+    tipados; apresentação separada por slide/composição/compilação/prévia; opções
+    source-dir/output-dir/font-dir nos geradores; WARNING antes de sobrescrever,
+    sem --force. Pillow em presentation; Jinja2 em data; notebook limpo e explícito.
+    Evidência: ajudas dos oito scripts; PPTX temporário idêntico; subprocessos simulados.
+[x] 6. Testes e análise estática: fixtures/auxiliares tipados; mypy configurado em
+    pyproject.toml e testes AST para declarações, lógica expandida e notebook.
+    Evidência: 35 testes e mypy sem erros em 36 arquivos. Bibliotecas opcionais
+    usam exceções de import específicas; detalhes de dtypes NumPy são dinâmicos.
+[x] 7. Revisão de legibilidade: blocos com espaçamento entre contextos, comentários
+    de intenção e nomes mais descritivos; sem condicionais inline, lambdas,
+    comprehensions/geradores compactados ou instruções com ponto e vírgula no
+    código executável próprio. Evidência: testes AST e documentação atualizada.
+    Trata-se da revisão técnica desta entrega, sem atribuir revisão humana à autora.
 
 DEPENDÊNCIAS EXTERNAS E DECISÕES
 
@@ -183,3 +195,27 @@ VERIFICAÇÃO DESTA ENTREGA
 [x] Treze arquivos locais protegidos (dados, modelos demo e apresentação) mantiveram
     os mesmos hashes durante o fluxo temporário. Nenhuma coleta, finalização de
     dados reais, geração de apresentação ou execução científica foi realizada.
+
+
+VERIFICAÇÃO DA REFATORAÇÃO COMPLETA — 07/11/2026
+
+[x] 35 testes aprovados: 20 anteriores, 3 de convenções e 12 casos de integrações
+    simuladas/entrypoints. Nenhum checkpoint baixado; nenhuma GPU requerida.
+[x] mypy 2.4.1: nenhum erro em 36 arquivos próprios, scripts, testes e Streamlit.
+    Instalação das ferramentas de validação isolada em .cache; ambiente global intacto.
+[x] Corpus sintético: 36 registros e mesmas campanhas/splits 24/6/6, exatamente
+    iguais à referência anterior (commit de partida 6f9ce07).
+[x] NB/logreg/SVM/technical/hybrid: mesmas predições e relatórios, tolerância 1e-12.
+    A semente NumPy foi fixada no harness comparativo dos dois processos; o código
+    científico não recebeu mudanças de seed. A entropia preserva sum/listas para
+    manter a acumulação de floats do Python atual.
+[x] Três artefatos demo antigos carregados; 12 slides com conteúdo/coordenadas
+    idênticos e todas as partes internas do PPTX temporário iguais à referência.
+[x] 22 arquivos protegidos de dados/modelos/apresentação com hashes preservados.
+[x] Fluxo CLI temporário prepare/train/evaluate/predict NB aprovado; JSON stdout,
+    logs stderr/arquivo, métricas, predições, erros e matriz conferidos.
+[x] 43 arquivos com páginas individuais, índice/convenções e resumo de refatoração:
+    46 páginas Markdown, links relativos íntegros e sintaxe conferida para Python 3.10.
+    Runtime local Python 3.14; treino profundo real e execução em outros runtimes
+    continuam fora destas evidências. Experimentos e auditorias científicas acima
+    permanecem pendentes, sem usar resultados sintéticos como conclusões do TCC.

@@ -20,7 +20,7 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/logging_utils.py](../src/tcc_phishing/logging_utils.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `json`, `logging`, `pandas`, `pathlib`, `tcc_phishing.logging_utils`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `json`, `logging`, `pandas`, `pathlib`, `tcc_phishing.logging_utils`, `typing`.
 
 ## Funções e classes
 
@@ -29,7 +29,7 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `jso
 | `collect(root: Path) -> pd.DataFrame` | Agrega métricas dos relatórios JSON encontrados recursivamente. |
 | `main() -> None` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Parâmetros declarados
 

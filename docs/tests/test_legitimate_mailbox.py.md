@@ -16,16 +16,16 @@ Entradas: exemplos artificiais definidos no teste e fixtures pytest quando utili
 
 pytest e módulo scripts/prepare_legitimate_mailbox.py; dependências adicionais constam nos imports abaixo. Executar da raiz com o pacote instalado e extra dev.
 
-Imports encontrados (incluindo opcionais/locais): `scripts.prepare_legitimate_mailbox`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `scripts.prepare_legitimate_mailbox`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `test_strips_quoted_reply_history()` | Confere remoção de citações e histórico de resposta. |
-| `test_keeps_regular_message_lines()` | Confere preservação de linhas normais sem histórico citado. |
+| `test_strips_quoted_reply_history() -> None` | Confere remoção de citações e histórico de resposta. |
+| `test_keeps_regular_message_lines() -> None` | Confere preservação de linhas normais sem histórico citado. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

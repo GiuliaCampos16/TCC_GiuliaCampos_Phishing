@@ -20,16 +20,16 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/llm_model.py](../src/tcc_phishing/llm_model.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `pytest`, `tcc_phishing.llm_model`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `pytest`, `tcc_phishing.llm_model`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `test_parses_json_even_with_prefix()` | Confere extração de JSON apesar de prefixo textual na resposta. |
-| `test_rejects_unknown_class()` | Exige ValueError para classe de resposta desconhecida. |
+| `test_parses_json_even_with_prefix() -> None` | Confere extração de JSON apesar de prefixo textual na resposta. |
+| `test_rejects_unknown_class() -> None` | Exige ValueError para classe de resposta desconhecida. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

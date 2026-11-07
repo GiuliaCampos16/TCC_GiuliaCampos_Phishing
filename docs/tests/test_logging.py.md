@@ -20,7 +20,7 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/logging_utils.py](../src/tcc_phishing/logging_utils.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `collections.abc`, `inspect`, `json`, `logging`, `os`, `pathlib`, `pytest`, `subprocess`, `sys`, `tcc_phishing.logging_utils`, `types`, `yaml`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `_pytest.capture`, `collections.abc`, `inspect`, `json`, `logging`, `os`, `pathlib`, `pytest`, `subprocess`, `sys`, `tcc_phishing.logging_utils`, `types`, `yaml`.
 
 ## Funções e classes
 
@@ -34,7 +34,7 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `collections.abc
 | `test_cli_keeps_json_stdout_separate_from_logs(tmp_path: Path) -> None` | Confere JSON isolado de stderr/arquivo no prepare sintético em subprocesso. |
 | `test_cli_failure_preserves_exit_code_without_recording_private_error(tmp_path: Path) -> None` | Confere código 1 e ausência de conteúdo privado no arquivo, inclusive no modo verbose. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

@@ -6,7 +6,7 @@ Centraliza logs legíveis no console e em arquivo com origem de cada registro.
 
 ## Papel e workflow
 
-get_logger retorna um logger abaixo de tcc_phishing, prefixando nomes de scripts quando necessário. setup_logging remove/fecha somente os handlers próprios, configura nível e console stderr, cria a pasta e abre arquivo em append UTF-8. Classes privadas marcam os handlers para distinguir aqueles instalados por terceiros. A propagação para o root é desativada para evitar duplicação.
+get_logger mantém registros no namespace tcc_phishing. setup_logging configura somente handlers próprios, sem duplicação ou efeitos no import. run_logged_script centraliza início/fim, interrupções e erros dos scripts, preservando exceções/códigos de saída; stacklevel aponta ao entrypoint. warn_before_overwrite registra WARNING e não bloqueia nem modifica o destino.
 
 ## Entradas e saídas
 
@@ -16,7 +16,7 @@ setup_logging(log_file: str | Path = 'logs/tcc_phishing.log', *, verbose: bool =
 
 Apenas logging, sys e pathlib. Entrypoints configuram; bibliotecas só chamam get_logger. Nenhum arquivo/handler é criado durante o import. Handlers de terceiros permanecem instalados; sua política própria de formatação não é alterada.
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `logging`, `pathlib`, `sys`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `collections.abc`, `logging`, `pathlib`, `sys`.
 
 ## Funções e classes
 
@@ -27,8 +27,10 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `logging`, `path
 | `_FileHandler (classe)` | Distingue handler próprio de arquivo dos handlers externos. |
 | `get_logger(name: str) -> logging.Logger` | Retorna logger no namespace do projeto, sem configurar handlers. |
 | `setup_logging(log_file: str \| Path='logs/tcc_phishing.log', *, verbose: bool=False) -> None` | Configura handlers próprios em stderr e arquivo append UTF-8. |
+| `warn_before_overwrite(path: str \| Path, logger: logging.Logger) -> None` | Avisa antes de substituir saída existente, sem bloquear a operação. |
+| `run_logged_script(operation: Callable[[], None], logger: logging.Logger) -> None` | Centraliza execução e logs dos scripts, preservando falhas e interrupções. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

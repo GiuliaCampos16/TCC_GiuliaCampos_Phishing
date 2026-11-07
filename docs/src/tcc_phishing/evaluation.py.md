@@ -6,7 +6,7 @@ Calcula métricas, incerteza, análises de estresse e comparação pareada.
 
 ## Papel e workflow
 
-evaluate_model seleciona split, carrega artefato e gera predições. No teste calcula métricas, bootstrap estratificado, visão balanceada e cenário de 13%; na base externa resume cada fonte. Exporta predições, erros, JSON e matriz quando aplicável. mcnemar_exact une CSVs por record_id e conta discordâncias para binomtest.
+Métricas e bootstrap usam blocos explícitos, preservando chaves, chamadas aleatórias e ordem dos cálculos. prediction_vectors extrai arrays compartilhados; write_prediction_csvs e write_metrics_json isolam persistência reutilizada pela CLI BERT. evaluate_model mantém visões balanceada/13% e matriz somente nas condições anteriores. mcnemar_exact preserva a interseção pareada dos IDs. Saídas existentes geram aviso.
 
 ## Entradas e saídas
 
@@ -21,7 +21,7 @@ Dependências internas detalhadas:
 - [src/tcc_phishing/logging_utils.py](logging_utils.py.md)
 - [src/tcc_phishing/models.py](models.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `json`, `logging`, `numpy`, `pandas`, `pathlib`, `scipy.stats`, `sklearn.metrics`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `json`, `logging`, `numpy`, `pandas`, `pathlib`, `scipy.stats`, `sklearn.metrics`, `typing`.
 
 ## Funções e classes
 
@@ -36,8 +36,11 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `json`, `logging
 | `write_confusion_csv(metrics: dict, path: str \| Path) -> None` | Grava matriz de confusão com rótulos de linhas/colunas. |
 | `evaluate_model(data_path: str \| Path, model_path: str \| Path, output_directory: str \| Path, split: str='test', bootstrap_repetitions: int=1000, seed: int=42) -> dict` | Orquestra inferência, métricas e exportação dos relatórios. |
 | `mcnemar_exact(first_predictions: str \| Path, second_predictions: str \| Path) -> dict[str, float \| int]` | Compara discordâncias em predições unidas por record_id. |
+| `prediction_vectors(predictions: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]` | Converte as colunas compartilhadas sem alterar dtype nem ordenação. |
+| `write_prediction_csvs(predictions: pd.DataFrame, output: Path) -> None` | Grava as mesmas colunas, incluindo textos privados presentes no corpus. |
+| `write_metrics_json(report: dict[str, Any], output: Path) -> None` | Mantém a serialização JSON anterior, inclusive NaN nas métricas indefinidas. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

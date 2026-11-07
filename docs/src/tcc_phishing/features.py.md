@@ -6,7 +6,7 @@ Extrai sinais técnicos offline de HTML, URLs, cabeçalhos e anexos.
 
 ## Papel e workflow
 
-HTMLSignalParser conta elementos e associa texto de âncoras a href. Helpers normalizam URLs, aproximam domínio base, detectam IP, calculam entropia e interpretam resultados SPF/DKIM/DMARC. extract_technical_features combina sinais numéricos; explain_technical_features gera frases factuais dos sinais presentes.
+HTMLSignalParser conta elementos/âncoras offline. extract_technical_features normaliza e deduplica URLs em ordem, extrai hosts e combina _url_signals, _message_structure_signals e resultados de autenticação. Loops explícitos mostram contagens/entropia e evitam comprehensions aninhadas. explain_technical_features mantém explicações factuais. Fallback HTML registra DEBUG sem conteúdo privado.
 
 ## Entradas e saídas
 
@@ -19,8 +19,9 @@ Biblioteca padrão e email_parser. Preparação, CLI e Streamlit usam esses sina
 Dependências internas detalhadas:
 
 - [src/tcc_phishing/email_parser.py](email_parser.py.md)
+- [src/tcc_phishing/logging_utils.py](logging_utils.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `collections`, `email.utils`, `html.parser`, `ipaddress`, `math`, `re`, `urllib.parse`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `collections`, `email.utils`, `html.parser`, `ipaddress`, `logging`, `math`, `re`, `typing`, `urllib.parse`.
 
 ## Funções e classes
 
@@ -41,9 +42,11 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `collections`, `
 | `_auth_status(auth_results: str, protocol: str) -> int` | Codifica resultado textual de SPF/DKIM/DMARC. |
 | `_anchor_mismatch(href: str, text: str) -> bool` | Compara domínio visível da âncora com seu destino. |
 | `extract_technical_features(parsed: ParsedEmail) -> dict[str, float]` | Combina sinais de URL, HTML, remetentes, anexos e autenticação. |
+| `_url_signals(urls: list[str], hosts: list[str], anchors: list[tuple[str, str]]) -> dict[str, float]` | Resume URLs sem mudar a ordem das somas usadas no cálculo original. |
+| `_message_structure_signals(parsed: ParsedEmail, html_signals: HTMLSignalParser) -> dict[str, float]` | Conta somente estrutura e extensões; não lê o conteúdo dos anexos. |
 | `explain_technical_features(features: dict[str, float]) -> list[str]` | Traduz sinais presentes em frases factuais. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

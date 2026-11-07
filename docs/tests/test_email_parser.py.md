@@ -20,15 +20,15 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/email_parser.py](../src/tcc_phishing/email_parser.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `tcc_phishing.email_parser`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `tcc_phishing.email_parser`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `test_parser_decodes_subject_and_does_not_return_script_as_text()` | Confere assunto MIME e exclusão do corpo de script no exemplo HTML. |
+| `test_parser_decodes_subject_and_does_not_return_script_as_text() -> None` | Confere assunto MIME e exclusão do corpo de script no exemplo HTML. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

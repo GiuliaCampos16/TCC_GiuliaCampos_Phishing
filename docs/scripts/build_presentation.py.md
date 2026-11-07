@@ -6,48 +6,76 @@ Gera a apresentação editável OOXML, PDF e visão geral com 12 slides.
 
 ## Papel e workflow
 
-content preenche SLIDES com elementos de texto/formas/linhas/logo; notes_from_markdown extrai notas do roteiro existente. make_pptx escreve partes XML e relações ZIP e valida destinos. make_pdf gera TikZ/LaTeX em pasta temporária, executa XeLaTeX duas vezes, renderiza páginas via pdftoppm e monta visão geral com Pillow. main confere hashes de arquivos protegidos antes/depois.
+content chama doze auxiliares _build_*_slide na ordem original. Slide é TypedDict; elementos heterogêneos de serialização conservam campos documentados. make_pptx mantém partes XML/relações e valida alvos. make_pdf coordena _compose_slide_latex, _compile_slide_pdf (duas passagens) e _render_overview. configure_paths separa entradas e saídas; main confere hashes dos documentos protegidos.
 
 ## Entradas e saídas
 
-Sem argumentos CLI. Entradas fixas em anteprojeto: logo UERJ, ROTEIRO_APRESENTACAO.md e arquivos protegidos usados nos hashes. Saídas: APRESENTACAO_ANTEPROJETO.pptx/.pdf e APRESENTACAO_VISAO_GERAL.png; fontes/logs de LaTeX em pasta temporária.
+Parâmetros opcionais: --source-dir (padrão anteprojeto), --output-dir (padrão anteprojeto) e --font-dir (padrão C:/Windows/Fonts). Entradas: logo, roteiro e documentos protegidos em source-dir. Saídas: PPTX/PDF e visão geral em output-dir. font-dir contém arial.ttf/arialbd.ttf usados pelo Pillow; XeLaTeX continua exigindo Arial acessível no ambiente. Sem argumentos, conserva os caminhos anteriores.
 
 ## Dependências e integração
 
-Pillow, fontes em C:/Windows/Fonts (Arial), XeLaTeX/TikZ e pdftoppm no PATH, além de logging_utils. Pillow não está declarado em um extra dedicado; verificar instalação antes de executar. build_speaker_notes importa OUT/SLIDES/content/tex_escape daqui.
+Extra presentation instala Pillow; XeLaTeX/TikZ, Arial e pdftoppm devem estar disponíveis externamente. Usa logging_utils e tipos padrão, sem executar programas no import. build_speaker_notes compartilha o modelo e a composição.
 
 Dependências internas detalhadas:
 
 - [src/tcc_phishing/logging_utils.py](../src/tcc_phishing/logging_utils.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `PIL`, `__future__`, `hashlib`, `logging`, `pathlib`, `posixpath`, `re`, `shutil`, `subprocess`, `tcc_phishing.logging_utils`, `tempfile`, `xml.etree`, `xml.sax.saxutils`, `zipfile`.
+Imports encontrados (incluindo opcionais/locais): `PIL`, `__future__`, `argparse`, `hashlib`, `logging`, `pathlib`, `posixpath`, `re`, `shutil`, `subprocess`, `tcc_phishing.logging_utils`, `tempfile`, `typing`, `xml.etree`, `xml.etree.ElementTree`, `xml.sax.saxutils`, `zipfile`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `slide(section: str, title: str \| None=None) -> dict` | Cria descrição do slide e a acrescenta a SLIDES. |
-| `box(s, x, y, w, h, fill=WHITE, border=None, radius=0)` | Registra caixa/retângulo no modelo visual do slide. |
-| `image(s, x, y, w, h)` | Registra posição e dimensões do logo no slide. |
-| `line(s, x1, y1, x2, y2, color=BLUE, arrow=False, width=1.4)` | Registra linha ou seta entre coordenadas do slide. |
+| `Slide (classe)` | Declara os campos comuns de um slide e a lista de elementos OOXML. |
+| `slide(section: str, title: str \| None=None) -> Slide` | Cria descrição do slide e a acrescenta a SLIDES. |
+| `box(s: Slide, x: float, y: float, w: float, h: float, fill: str=WHITE, border: str \| None=None, radius: float=0) -> None` | Registra caixa/retângulo no modelo visual do slide. |
+| `image(s: Slide, x: float, y: float, w: float, h: float) -> None` | Registra posição e dimensões do logo no slide. |
+| `line(s: Slide, x1: float, y1: float, x2: float, y2: float, color: str=BLUE, arrow: bool=False, width: float=1.4) -> None` | Registra linha ou seta entre coordenadas do slide. |
 | `wrap(value: str, width: float, size: float, bold: bool) -> list[str]` | Quebra texto por largura usando medidas reais da fonte. |
-| `text(s, x, y, w, value, size=20, color=NAVY, bold=False, align='left')` | Posiciona e registra texto diagramado no slide. |
-| `tag(s, x, y, label, w=190, dark=False)` | Desenha etiqueta visual de seção/conteúdo. |
-| `card(s, x, y, w, h, label, body, dark=False, size=20)` | Agrupa caixa, título e corpo em cartão de conteúdo. |
-| `content()` | Preenche os 12 slides com o conteúdo fixo da apresentação. |
-| `notes_from_markdown()` | Extrai notas de fala do roteiro e as associa aos slides. |
-| `emu(n)` | Converte coordenadas para unidades OOXML. |
-| `fill(color)` | Gera XML de preenchimento de forma. |
-| `xfrm(e)` | Gera XML de transformação/posição do elemento. |
-| `shape_xml(e, idx)` | Converte elemento visual em forma OOXML. |
-| `rels(items)` | Gera XML de relações entre partes do arquivo PPTX. |
-| `make_pptx(path)` | Escreve pacote PPTX e valida as referências internas. |
-| `make_pptx.add(name, value, content_type=None)` | Adiciona uma parte ao ZIP do PPTX e registra seu content type. |
-| `tex_escape(value)` | Escapa caracteres especiais para inserir texto em LaTeX. |
-| `make_pdf(path)` | Renderiza slides em LaTeX/PDF e monta prévia PNG. |
-| `main()` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
+| `text(s: Slide, x: float, y: float, w: float, value: str, size: float=20, color: str=NAVY, bold: bool=False, align: str='left') -> float` | Posiciona e registra texto diagramado no slide. |
+| `tag(s: Slide, x: float, y: float, label: str, w: float=190, dark: bool=False) -> None` | Desenha etiqueta visual de seção/conteúdo. |
+| `card(s: Slide, x: float, y: float, w: float, h: float, label: str, body: str, dark: bool=False, size: float=20) -> None` | Agrupa caixa, título e corpo em cartão de conteúdo. |
+| `content() -> None` | Preenche os 12 slides com o conteúdo fixo da apresentação. |
+| `_build_cover_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_motivation_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_proposal_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_foundations_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_related_work_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_architecture_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_dataset_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_preparation_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_evaluation_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_schedule_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_contributions_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `_build_bibliography_slide() -> None` | Monta esta etapa da apresentação preservando conteúdo e coordenadas. |
+| `notes_from_markdown() -> None` | Extrai notas de fala do roteiro e as associa aos slides. |
+| `emu(n: float) -> str` | Converte coordenadas para unidades OOXML. |
+| `fill(color: str) -> str` | Gera XML de preenchimento de forma. |
+| `xfrm(e: dict[str, Any]) -> str` | Gera XML de transformação/posição do elemento. |
+| `shape_xml(e: dict[str, Any], idx: int) -> str` | Converte elemento visual em forma OOXML. |
+| `rels(items: list[tuple[str, str, str]]) -> str` | Gera XML de relações entre partes do arquivo PPTX. |
+| `make_pptx(path: Path) -> None` | Escreve pacote PPTX e valida as referências internas. |
+| `make_pptx.add(name: str, value: str \| bytes, content_type: str \| None=None) -> None` | Adiciona uma parte ao ZIP do PPTX e registra seu content type. |
+| `tex_escape(value: str) -> str` | Escapa caracteres especiais para inserir texto em LaTeX. |
+| `make_pdf(path: Path) -> None` | Renderiza slides em LaTeX/PDF e monta prévia PNG. |
+| `_compose_slide_latex() -> Path` | Escreve fontes temporárias sem executar programas externos. |
+| `_compile_slide_pdf(temp: Path, path: Path) -> None` | Executa as duas passagens exigidas pelo posicionamento TikZ. |
+| `_render_overview(temp: Path, path: Path) -> None` | Renderiza a visão geral depois que o PDF está concluído. |
+| `build_parser(description: str \| None=__doc__) -> argparse.ArgumentParser` | Declara comandos, opções, valores padrão e handlers CLI. |
+| `configure_paths(source_dir: Path, output_dir: Path, font_dir: Path) -> None` | Separa diretórios de entrada/saída e localização de fontes do gerador. |
+| `main() -> None` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
+
+## Parâmetros declarados
+
+Na CLI com subcomandos, consulte `<comando> --help` para identificar a quais comandos cada opção pertence. Valores repetidos na tabela pertencem a parsers distintos.
+
+| Opção/posicional | Definição atual |
+|---|---|
+| `--source-dir` | `type=Path; default=ROOT / 'anteprojeto'` |
+| `--output-dir` | `type=Path; default=ROOT / 'anteprojeto'` |
+| `--font-dir` | `type=Path; default=Path('C:/Windows/Fonts')` |
 
 ## Falhas, limites e reexecução
 
@@ -58,7 +86,9 @@ Ferramenta ausente, erro LaTeX, relações inválidas, quantidade diferente de 1
 Execute a partir da raiz do projeto, em ambiente com o pacote instalado. Consulte os pré-requisitos acima antes de rodar operações que gravam arquivos. Exemplos com dados reais são instruções futuras, não comprovação de execução.
 
 ```powershell
-python scripts/build_presentation.py
+python -m pip install -e ".[presentation]"
+python scripts/build_presentation.py --help
+python scripts/build_presentation.py --source-dir anteprojeto --output-dir .cache/apresentacao --font-dir C:/Windows/Fonts
 ```
 
 Consulte o [TODO](../../TODO.txt) para o estado da execução científica e próximos passos.

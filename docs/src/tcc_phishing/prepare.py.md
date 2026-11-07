@@ -6,7 +6,7 @@ Constrói o corpus anonimizado e divide campanhas inteiras entre os conjuntos.
 
 ## Papel e workflow
 
-Lê YAML; valida proporções e fixa seeds. iter_source seleciona leitor por formato. Os leitores extraem sinais técnicos antes da anonimização e acrescentam padrões. prepare_corpus filtra comprimento/português, elimina duplicatas exatas por classe, separa fontes main/external, limita a classe principal, agrupa campanhas e aplica grouped_split. As fontes externas são agrupadas separadamente e recebem split external. Por fim grava CSV e avisa quando a meta mínima não é atingida.
+prepare_corpus coordena _read_source_records, _filter_source_records e _select_main_records, depois assign_campaigns/grouped_split e gravação. Filtros, ordem de fontes, hashes e chamadas aleatórias permanecem iguais. Helpers nomeados substituem lambdas e loops explícitos substituem comprehensions. Logs mostram leitura por fonte, retenção após filtros, campanhas e total final; a escrita avisa antes de sobrescrever.
 
 ## Entradas e saídas
 
@@ -44,9 +44,17 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `csv`, `hashlib`
 | `_UnionFind.union(self, left: int, right: int) -> None` | Une componentes de mensagens da mesma classe. |
 | `assign_campaigns(frame: pd.DataFrame, threshold: float=0.9) -> pd.Series` | Usa TF-IDF de caracteres, vizinhança cosseno e componentes para formar campanhas. |
 | `grouped_split(frame: pd.DataFrame, ratios: dict[str, float], seed: int) -> pd.Series` | Distribui campanhas inteiras aproximando a proporção por classe. |
+| `_campaign_size(group: tuple[Any, list[Any]]) -> int` | Critério de ordenação nomeado para deixar o split fácil de acompanhar. |
+| `_read_source_records(config: dict[str, Any]) -> list[dict[str, Any]]` | Mantém a ordem das fontes e contabiliza sua contribuição bruta. |
+| `_filter_source_records(records: list[dict[str, Any]], config: dict[str, Any]) -> pd.DataFrame` | Filtra comprimento e idioma antes da deduplicação exata por classe. |
+| `_filter_source_records.detect_language(text: str) -> tuple[str, float]` | Identifica idioma/confiança usando os parâmetros da configuração. |
+| `_filter_source_records.detected_name(result: tuple[str, float]) -> str` | Seleciona o nome do idioma no resultado da detecção. |
+| `_filter_source_records.detected_confidence(result: tuple[str, float]) -> float` | Seleciona a confiança no resultado da detecção. |
+| `_text_hash(value: str) -> str` | Hash do texto já normalizado; não acrescenta informação ao corpus. |
+| `_select_main_records(main: pd.DataFrame, maximum: int, seed: int) -> pd.DataFrame` | Limita cada classe com a mesma amostragem e semente usadas anteriormente. |
 | `prepare_corpus(config_path: str \| Path, output: str \| Path \| None=None) -> pd.DataFrame` | Orquestra leitura, filtros, campanhas, splits e gravação. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

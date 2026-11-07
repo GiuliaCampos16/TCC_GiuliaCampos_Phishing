@@ -20,11 +20,11 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/anonymize.py](src/tcc_phishing/anonymize.py.md)
 - [src/tcc_phishing/email_parser.py](src/tcc_phishing/email_parser.py.md)
-- [src/tcc_phishing/features.py](src/tcc_phishing/features.py.md)
+- [src/tcc_phishing/inference.py](src/tcc_phishing/inference.py.md)
 - [src/tcc_phishing/logging_utils.py](src/tcc_phishing/logging_utils.py.md)
 - [src/tcc_phishing/models.py](src/tcc_phishing/models.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `logging`, `pandas`, `pathlib`, `streamlit`, `tcc_phishing.anonymize`, `tcc_phishing.email_parser`, `tcc_phishing.features`, `tcc_phishing.logging_utils`, `tcc_phishing.models`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `logging`, `pandas`, `pathlib`, `streamlit`, `tcc_phishing.anonymize`, `tcc_phishing.email_parser`, `tcc_phishing.inference`, `tcc_phishing.logging_utils`, `tcc_phishing.models`, `typing`.
 
 ## Funções e classes
 

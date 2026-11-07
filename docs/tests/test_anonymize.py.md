@@ -20,16 +20,16 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/anonymize.py](../src/tcc_phishing/anonymize.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `tcc_phishing.anonymize`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `tcc_phishing.anonymize`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `test_anonymizes_common_identifiers()` | Confere substituição dos identificadores pessoais e nomes conhecidos por marcadores. |
-| `test_normalization_collapses_variable_numbers()` | Confere que números variáveis não distingam versões normalizadas da mensagem. |
+| `test_anonymizes_common_identifiers() -> None` | Confere substituição dos identificadores pessoais e nomes conhecidos por marcadores. |
+| `test_normalization_collapses_variable_numbers() -> None` | Confere que números variáveis não distingam versões normalizadas da mensagem. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

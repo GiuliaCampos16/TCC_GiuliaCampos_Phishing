@@ -6,7 +6,7 @@ Adapta fine-tuning e inferência do BERTimbau ao corpus do projeto.
 
 ## Papel e workflow
 
-_imports carrega bibliotecas pesadas sob demanda. train_bert separa train/validation, tokeniza, monta Trainer com early stopping e melhor F1 de phishing, treina e salva modelo/tokenizador/manifesto. Seleciona parâmetros compatíveis por inspect.signature. predict_bert_frame carrega checkpoint, escolhe CPU/GPU, tokeniza em lotes e usa softmax/limiar 0.5.
+train_bert lê/separa os dados e coordena _tokenize_datasets, _training_arguments e _create_trainer antes de treinar e persistir. Os callbacks têm assinaturas explícitas. inspect.signature preserva compatibilidade com eval_strategy/evaluation_strategy e processing_class/tokenizer. predict_bert_frame mantém inferência em lotes CPU/GPU e limite de 512 tokens. Bibliotecas pesadas continuam carregadas apenas por _imports.
 
 ## Entradas e saídas
 
@@ -20,19 +20,22 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/logging_utils.py](logging_utils.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `datasets`, `inspect`, `json`, `logging`, `numpy`, `pandas`, `pathlib`, `sklearn.metrics`, `torch`, `transformers`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `datasets`, `inspect`, `json`, `logging`, `numpy`, `pandas`, `pathlib`, `sklearn.metrics`, `torch`, `transformers`, `types`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `_imports()` | Carrega dependências opcionais do BERT apenas quando necessário. |
+| `_imports() -> dict[str, Any]` | Carrega dependências opcionais do BERT apenas quando necessário. |
 | `train_bert(data_path: str \| Path, output_directory: str \| Path, model_name: str=DEFAULT_BERT_MODEL, seed: int=42, epochs: int=3, batch_size: int=8, gradient_accumulation_steps: int=2, max_length: int=512) -> dict` | Tokeniza train/validation, ajusta BERT e salva checkpoint/manifesto. |
-| `train_bert.tokenize(batch)` | Adapta lote textual ao tokenizador e ao comprimento máximo. |
-| `train_bert.compute_metrics(prediction)` | Calcula medidas usadas pelo Trainer na validação. |
 | `predict_bert_frame(model_directory: str \| Path, frame: pd.DataFrame, batch_size: int=16) -> pd.DataFrame` | Executa inferência BERT em lotes e converte logits em classe. |
+| `_tokenize_datasets(tokenizer: Any, train_dataset: Any, validation_dataset: Any, max_length: int) -> tuple[Any, Any]` | Fronteira dinâmica Hugging Face; conserva o truncamento usado no treino. |
+| `_tokenize_datasets.tokenize(batch: dict[str, Any]) -> Any` | Adapta lote textual ao tokenizador e ao comprimento máximo. |
+| `_training_arguments(modules: dict[str, Any], output: Path, seed: int, epochs: int, batch_size: int, gradient_accumulation_steps: int) -> Any` | Adapta nomes de parâmetros às versões suportadas do Transformers. |
+| `_create_trainer(modules: dict[str, Any], model: Any, tokenizer: Any, train_dataset: Any, validation_dataset: Any, training_args: Any) -> Any` | Configura métricas/early stopping sem antecipar importações opcionais. |
+| `_create_trainer.compute_metrics(prediction: Any) -> dict[str, float]` | Calcula medidas usadas pelo Trainer na validação. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

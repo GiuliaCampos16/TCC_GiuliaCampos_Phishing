@@ -20,16 +20,16 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/prepare.py](../src/tcc_phishing/prepare.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `pandas`, `tcc_phishing.prepare`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `pandas`, `pathlib`, `tcc_phishing.prepare`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `test_campaigns_never_cross_splits()` | Confere que cada campanha fique em um único split. |
-| `test_csv_source_uses_configured_subject_date_and_id(tmp_path)` | Confere leitura de colunas CSV mapeadas pela configuração. |
+| `test_campaigns_never_cross_splits() -> None` | Confere que cada campanha fique em um único split. |
+| `test_csv_source_uses_configured_subject_date_and_id(tmp_path: Path) -> None` | Confere leitura de colunas CSV mapeadas pela configuração. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

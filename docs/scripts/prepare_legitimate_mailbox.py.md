@@ -6,7 +6,7 @@ Importa legítimos privados em duas etapas com revisão explícita antes da fina
 
 ## Papel e workflow
 
-scan lê MBOXs, remove histórico citado, anonimiza, verifica idioma/comprimento, hashes e duplicatas, reserva os candidatos mais recentes e grava planilha. A pessoa revisa incluir/revisado_privacidade. finalize exige exatamente target candidatos aprovados e sem hashes duplicados, então grava CSV final label=0.
+_read_mailbox_rows extrai, anonimiza e classifica cada mensagem; scan seleciona candidatos e reserva, usando _candidate_date e _review_order como critérios nomeados. finalize valida quantidade/revisão/hashes e monta linhas explicitamente. write_csv avisa antes de sobrescrever. O entrypoint usa run_logged_script; o comportamento e os campos permanecem iguais.
 
 ## Entradas e saídas
 
@@ -23,7 +23,7 @@ Dependências internas detalhadas:
 - [src/tcc_phishing/logging_utils.py](../src/tcc_phishing/logging_utils.py.md)
 - [src/tcc_phishing/prepare.py](../src/tcc_phishing/prepare.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv`, `datetime`, `hashlib`, `logging`, `pathlib`, `re`, `tcc_phishing.anonymize`, `tcc_phishing.email_parser`, `tcc_phishing.logging_utils`, `tcc_phishing.prepare`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv`, `datetime`, `hashlib`, `logging`, `pathlib`, `re`, `tcc_phishing.anonymize`, `tcc_phishing.email_parser`, `tcc_phishing.logging_utils`, `tcc_phishing.prepare`, `typing`.
 
 ## Funções e classes
 
@@ -32,11 +32,14 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv
 | `strip_quoted_history(text: str) -> str` | Remove linhas citadas e interrompe em marcadores de histórico. |
 | `date_score(value: str) -> float` | Converte data ISO em timestamp usado na ordenação. |
 | `write_csv(path: Path, fields: list[str], rows: list[dict[str, object]]) -> None` | Grava CSV de campos fixos em UTF-8 com BOM e cria diretório. |
+| `_candidate_date(row: dict[str, object]) -> float` | Prioriza os candidatos mais recentes para a revisão. |
+| `_review_order(row: dict[str, object]) -> tuple[bool, float]` | Candidatos aparecem primeiro, em ordem decrescente de data. |
 | `scan(paths: list[Path], output: Path, reserve: int, minimum_length: int) -> None` | Gera candidatos anonimizados e status para revisão humana. |
+| `_read_mailbox_rows(paths: list[Path], minimum_length: int) -> list[dict[str, object]]` | Lê e classifica candidatos antes da seleção e da ordenação para revisão. |
 | `finalize(input_path: Path, output: Path, target: int) -> None` | Valida seleção/revisão e grava CSV de legítimos aprovados. |
 | `main() -> None` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Parâmetros declarados
 

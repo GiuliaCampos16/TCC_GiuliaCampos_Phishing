@@ -16,6 +16,8 @@ Entrada: import do pacote. Saída: constante __version__. Não lê nem grava arq
 
 Não tem dependências de terceiros nem execução independente. A versão também aparece no pyproject.toml; manter ambas coerentes nas futuras versões.
 
+Imports encontrados (incluindo opcionais/locais): `__future__`.
+
 ## Funções e classes
 
 Este arquivo não define funções/classes próprias; seu comportamento é o fluxo de inicialização descrito acima.

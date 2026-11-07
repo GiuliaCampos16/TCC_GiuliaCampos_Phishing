@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import logging
 import sys
+from collections.abc import Callable
 from pathlib import Path
-
 
 LOGGER_NAME: str = "tcc_phishing"
 LOG_FORMAT: str = "%(levelname)s | %(name)s | %(filename)s:%(lineno)d | %(message)s"
@@ -49,7 +49,10 @@ def setup_logging(
     """
 
     logger: logging.Logger = logging.getLogger(LOGGER_NAME)
-    level: int = logging.DEBUG if verbose else logging.INFO
+    level: int = logging.INFO
+    if verbose:
+        level = logging.DEBUG
+
     formatter: logging.Formatter = logging.Formatter(LOG_FORMAT)
     handler: logging.Handler
 
@@ -85,3 +88,35 @@ def setup_logging(
     file_handler.setFormatter(formatter)
     file_handler.setLevel(level)
     logger.addHandler(file_handler)
+
+
+def warn_before_overwrite(path: str | Path, logger: logging.Logger) -> None:
+    """Avisa sobre substituição de uma saída sem alterar o fluxo autorizado."""
+
+    target: Path = Path(path)
+    if target.exists():
+        logger.warning("A saída existente será sobrescrita: %s", target, stacklevel=2)
+
+
+def run_logged_script(operation: Callable[[], None], logger: logging.Logger) -> None:
+    """Executa um script e preserva suas exceções e códigos de saída originais."""
+
+    setup_logging()
+    logger.info("Iniciando script %s.", logger.name, stacklevel=2)
+    error: BaseException
+
+    try:
+        operation()
+    except KeyboardInterrupt:
+        logger.warning("Script interrompido pelo usuário.", stacklevel=2)
+        raise
+    except SystemExit as error:
+        if error.code:
+            logger.error("Script encerrado por validação.", stacklevel=2)
+
+        raise
+    except Exception as error:
+        logger.error("Falha no script (%s).", type(error).__name__, stacklevel=2)
+        raise
+    else:
+        logger.info("Script %s concluído.", logger.name, stacklevel=2)

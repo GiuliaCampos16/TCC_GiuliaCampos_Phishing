@@ -6,7 +6,7 @@ Coleta transcrições públicas da RNP com deduplicação e trilha de auditoria.
 
 ## Papel e workflow
 
-fetch limita domínio e repete falhas com espera progressiva. collect visita listagens, abre páginas de detalhe, parse_detail extrai campos e remove aviso padronizado; hashes eliminam cópias exatas. Mantém registros incluídos e auditados, gravando CSVs/metadados e JSON final no stdout. Progresso vai ao logger.
+fetch valida domínio/tentativas; parse_detail extrai campos e delega rótulos a _detail_tags. collect controla listagens, seleção, deduplicação e falhas recuperáveis. _write_collection_results grava seleção, auditoria e metadados, avisando antes de sobrescrever. Progresso fica no logging; main preserva o JSON final em stdout.
 
 ## Entradas e saídas
 
@@ -20,7 +20,7 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/logging_utils.py](../src/tcc_phishing/logging_utils.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv`, `datetime`, `hashlib`, `html`, `json`, `logging`, `pathlib`, `re`, `tcc_phishing.logging_utils`, `time`, `urllib.error`, `urllib.parse`, `urllib.request`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv`, `datetime`, `hashlib`, `html`, `json`, `logging`, `pathlib`, `re`, `tcc_phishing.logging_utils`, `time`, `typing`, `urllib.error`, `urllib.parse`, `urllib.request`.
 
 ## Funções e classes
 
@@ -33,11 +33,13 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `csv
 | `normalize_for_hash(text: str) -> str` | Uniformiza caixa e espaços antes do hash de duplicatas da coleta. |
 | `safe_for_spreadsheet(value: object) -> object` | Neutraliza prefixos de fórmula em valores gravados no CSV. |
 | `parse_detail(fraud_id: str, page: str, order: int, collected_at: str) -> dict[str, object]` | Extrai campos públicos da página da fraude e calcula hash do texto. |
+| `_detail_tags(page: str) -> list[str]` | Localiza o bloco HTML antes de extrair e limpar cada rótulo público. |
 | `write_csv(path: Path, rows: list[dict[str, object]]) -> None` | Grava CSV de campos fixos em UTF-8 com BOM e cria diretório. |
 | `collect(target: int, output_dir: Path, delay: float, max_pages: int) -> dict[str, object]` | Percorre listagens da RNP e grava mensagens, auditoria e metadados da coleta. |
+| `_write_collection_results(selected: list[dict[str, object]], audit: list[dict[str, object]], output_dir: Path, collected_at: str, target: int) -> dict[str, object]` | Persiste seleção e auditoria sem misturar a escrita com a navegação. |
 | `main() -> None` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Parâmetros declarados
 

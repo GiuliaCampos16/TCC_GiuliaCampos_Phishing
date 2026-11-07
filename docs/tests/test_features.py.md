@@ -22,15 +22,15 @@ Dependências internas detalhadas:
 - [src/tcc_phishing/features.py](../src/tcc_phishing/features.py.md)
 - [tests/test_email_parser.py](test_email_parser.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `tcc_phishing.email_parser`, `tcc_phishing.features`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `tcc_phishing.email_parser`, `tcc_phishing.features`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `test_extracts_offline_technical_signals()` | Confere URLs/IP, formulário, senha, script, âncora, remetente e SPF sem rede. |
+| `test_extracts_offline_technical_signals() -> None` | Confere URLs/IP, formulário, senha, script, âncora, remetente e SPF sem rede. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

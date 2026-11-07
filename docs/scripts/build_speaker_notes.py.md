@@ -6,11 +6,11 @@ Cria PDF de ensaio com miniatura e fala de cada slide.
 
 ## Papel e workflow
 
-Importa o gerador de slides sem executar seu main; content reconstrói as descrições. Lê o roteiro Markdown, exige 12 seções com fala/tempo, copia o PDF dos slides para pasta temporária e gera LaTeX com cada miniatura e anotação. Compila com XeLaTeX e copia o resultado final.
+Mantém imports como pacote e execução direta. Recebe caminhos pelo parser compartilhado, configura o gerador, reconstrói descrições e lê roteiro/PDF em source-dir. Monta LaTeX de miniaturas/falas, compila e grava FALAS_APRESENTACAO.pdf em output-dir. O destino existente gera WARNING.
 
 ## Entradas e saídas
 
-Sem argumentos. Entradas: anteprojeto/ROTEIRO_APRESENTACAO.md e APRESENTACAO_ANTEPROJETO.pdf. Saída: FALAS_APRESENTACAO.pdf; caminho do PDF e temporário no stdout; resumo no log.
+--source-dir, --output-dir e --font-dir têm os mesmos defaults da apresentação. source-dir precisa conter ROTEIRO_APRESENTACAO.md e APRESENTACAO_ANTEPROJETO.pdf. Saída: FALAS_APRESENTACAO.pdf em output-dir, com fontes/logs de compilação no temporário.
 
 ## Dependências e integração
 
@@ -18,18 +18,19 @@ build_presentation (OUT, SLIDES, content e tex_escape), Pillow importado transit
 
 Dependências internas detalhadas:
 
+- [scripts/__init__.py](__init__.py.md)
 - [scripts/build_presentation.py](build_presentation.py.md)
 - [src/tcc_phishing/logging_utils.py](../src/tcc_phishing/logging_utils.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `build_presentation`, `logging`, `pathlib`, `re`, `shutil`, `subprocess`, `tcc_phishing.logging_utils`, `tempfile`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `importlib`, `logging`, `pathlib`, `re`, `scripts`, `shutil`, `subprocess`, `tcc_phishing.logging_utils`, `tempfile`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `main()` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
+| `main() -> None` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 
@@ -40,7 +41,8 @@ Falha se seções/falas/tempos faltarem, se XeLaTeX falhar ou se detectar Overfu
 Execute a partir da raiz do projeto, em ambiente com o pacote instalado. Consulte os pré-requisitos acima antes de rodar operações que gravam arquivos. Exemplos com dados reais são instruções futuras, não comprovação de execução.
 
 ```powershell
-python scripts/build_speaker_notes.py
+python scripts/build_speaker_notes.py --help
+python scripts/build_speaker_notes.py --source-dir anteprojeto --output-dir .cache/falas
 ```
 
 Consulte o [TODO](../../TODO.txt) para o estado da execução científica e próximos passos.

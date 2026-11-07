@@ -16,14 +16,18 @@ Entradas: bytes EML, caminho EML/MBOX ou objeto Message. Saída: ParsedEmail com
 
 Somente biblioteca padrão: email, mailbox, HTMLParser, dataclasses, hashlib e pathlib. Alimenta prepare.py, features.py, o importador, CLI e Streamlit.
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `dataclasses`, `email`, `email.header`, `email.message`, `email.parser`, `email.utils`, `hashlib`, `html`, `html.parser`, `mailbox`, `pathlib`, `re`, `typing`.
+Dependências internas detalhadas:
+
+- [src/tcc_phishing/logging_utils.py](logging_utils.py.md)
+
+Imports encontrados (incluindo opcionais/locais): `__future__`, `dataclasses`, `email`, `email.header`, `email.message`, `email.parser`, `email.utils`, `hashlib`, `html`, `html.parser`, `logging`, `mailbox`, `pathlib`, `re`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
 | `ParsedEmail (classe)` | Estrutura dos campos extraídos de uma mensagem MIME. |
-| `ParsedEmail.to_dict(self) -> dict` | Converte a dataclass em dicionário. |
+| `ParsedEmail.to_dict(self) -> dict[str, Any]` | Converte a dataclass em dicionário. |
 | `HTMLTextExtractor (classe)` | Acumula texto de HTML ignorando script/style/noscript. |
 | `HTMLTextExtractor.__init__(self) -> None` | Inicializa o estado usado pelo parser/classe. |
 | `HTMLTextExtractor.handle_starttag(self, tag: str, attrs: list[tuple[str, str \| None]]) -> None` | Atualiza o estado quando uma tag HTML abre. |
@@ -40,7 +44,7 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `dataclasses`, `
 | `parse_eml(path: str \| Path) -> ParsedEmail` | Lê um arquivo EML e delega ao parser de bytes. |
 | `iter_mbox(path: str \| Path) -> Iterator[ParsedEmail]` | Fornece mensagens do MBOX e garante fechamento da caixa. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

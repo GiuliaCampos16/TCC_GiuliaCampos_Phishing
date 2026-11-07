@@ -6,7 +6,7 @@ Organiza todos os comandos públicos do pipeline e suas saídas JSON.
 
 ## Papel e workflow
 
-build_parser define opções e associa cada subcomando a command_*. main interpreta argumentos, configura logging e despacha. prepare/train/evaluate/compare delegam aos módulos; predict anonimiza texto/EML antes de inferir. train/evaluate-bert e evaluate-llm usam adaptadores opcionais. review-sample escolhe phishing de test/external e cria planilha de anotação. _json serializa resultados mantendo stdout livre de logs.
+build_parser delega a auxiliares _add_*_command mantendo nomes, opções, valores padrão e handlers. main configura logs, despacha e trata falhas. _prediction_row delega para inference preservando seu contrato. Avaliação BERT reutiliza extração de vetores e escrita dos relatórios; as diferenças em relação à avaliação clássica permanecem nos chamadores. stdout continua reservado ao JSON.
 
 ## Entradas e saídas
 
@@ -22,19 +22,19 @@ Dependências internas detalhadas:
 - [src/tcc_phishing/bert_model.py](bert_model.py.md)
 - [src/tcc_phishing/email_parser.py](email_parser.py.md)
 - [src/tcc_phishing/evaluation.py](evaluation.py.md)
-- [src/tcc_phishing/features.py](features.py.md)
+- [src/tcc_phishing/inference.py](inference.py.md)
 - [src/tcc_phishing/llm_model.py](llm_model.py.md)
 - [src/tcc_phishing/logging_utils.py](logging_utils.py.md)
 - [src/tcc_phishing/models.py](models.py.md)
 - [src/tcc_phishing/prepare.py](prepare.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `json`, `logging`, `numpy`, `pandas`, `pathlib`, `sys`, `traceback`, `types`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `json`, `logging`, `numpy`, `pandas`, `pathlib`, `sys`, `traceback`, `types`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `_json(value) -> None` | Imprime resultado JSON em stdout sem misturar logs. |
+| `_json(value: Any) -> None` | Imprime resultado JSON em stdout sem misturar logs. |
 | `_prediction_row(parsed: ParsedEmail) -> tuple[pd.DataFrame, dict[str, float]]` | Anonimiza mensagem e cria DataFrame de inferência com sinais. |
 | `command_prepare(args: argparse.Namespace) -> None` | Executa preparação e imprime contagens em JSON. |
 | `command_train(args: argparse.Namespace) -> None` | Executa treino clássico e imprime metadados em JSON. |
@@ -46,9 +46,18 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `argparse`, `jso
 | `command_evaluate_llm(args: argparse.Namespace) -> None` | Avalia LLM e resume somente predições válidas. |
 | `command_review_sample(args: argparse.Namespace) -> None` | Cria amostra e colunas humano_* para anotação. |
 | `build_parser() -> argparse.ArgumentParser` | Declara comandos, opções, valores padrão e handlers CLI. |
+| `_add_prepare_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando prepare sem mudar seus defaults. |
+| `_add_train_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando train sem mudar seus defaults. |
+| `_add_evaluate_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando evaluate sem mudar seus defaults. |
+| `_add_compare_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando compare sem mudar seus defaults. |
+| `_add_predict_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando predict sem mudar seus defaults. |
+| `_add_bert_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando bert sem mudar seus defaults. |
+| `_add_bert_eval_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando bert_eval sem mudar seus defaults. |
+| `_add_llm_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando llm sem mudar seus defaults. |
+| `_add_review_command(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None` | Declara as opções do comando review sem mudar seus defaults. |
 | `main(argv: list[str] \| None=None) -> None` | Coordena a execução deste entrypoint conforme o workflow descrito acima. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Parâmetros declarados
 

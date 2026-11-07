@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+# Any fica restrito a dados heterogêneos e às interfaces dinâmicas de terceiros.
+
+
 import json
 from logging import Logger
 from pathlib import Path
-from typing import Any
 
 import joblib
 import numpy as np
@@ -22,13 +26,12 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import LinearSVC
 
-from .logging_utils import get_logger
-
+from .logging_utils import get_logger, warn_before_overwrite
 
 LOGGER: Logger = get_logger(__name__)
 
 
-TECHNICAL_COLUMNS = [
+TECHNICAL_COLUMNS: list[str] = [
     "tech_url_count",
     "tech_unique_domain_count",
     "tech_max_url_length",
@@ -53,18 +56,15 @@ TECHNICAL_COLUMNS = [
 
 
 def _calibrated_svm(calibration_cv: int = 3) -> Pipeline:
-    features = FeatureUnion(
+    """Combina sinais lexicais e calibra a margem da SVM em probabilidade."""
+
+    # Palavras capturam vocabulário; caracteres ajudam a representar pequenas
+    # variações de escrita sem mudar os limites e pesos do experimento atual.
+    features: FeatureUnion = FeatureUnion(
         [
             (
                 "word",
-                TfidfVectorizer(
-                    analyzer="word",
-                    ngram_range=(1, 2),
-                    min_df=2,
-                    max_df=0.98,
-                    sublinear_tf=True,
-                    max_features=50_000,
-                ),
+                _word_vectorizer(),
             ),
             (
                 "char",
@@ -78,7 +78,9 @@ def _calibrated_svm(calibration_cv: int = 3) -> Pipeline:
             ),
         ]
     )
-    classifier = CalibratedClassifierCV(
+    # LinearSVC produz margens. A calibração sigmoide aprende a convertê-las
+    # usando validação cruzada, sem ajustar o classificador no conjunto de teste.
+    classifier: CalibratedClassifierCV = CalibratedClassifierCV(
         estimator=LinearSVC(C=1.0, class_weight="balanced"),
         method="sigmoid",
         cv=calibration_cv,
@@ -94,33 +96,21 @@ def build_model(name: str, calibration_cv: int = 3) -> Pipeline:
             [
                 (
                     "tfidf",
-                    TfidfVectorizer(
-                        analyzer="word",
-                        ngram_range=(1, 2),
-                        min_df=2,
-                        max_df=0.98,
-                        sublinear_tf=True,
-                        max_features=50_000,
-                    ),
+                    _word_vectorizer(),
                 ),
                 ("classifier", MultinomialNB(alpha=0.1)),
             ]
         )
+
     if name == "svm":
         return _calibrated_svm(calibration_cv)
+
     if name == "logreg":
         return Pipeline(
             [
                 (
                     "tfidf",
-                    TfidfVectorizer(
-                        analyzer="word",
-                        ngram_range=(1, 2),
-                        min_df=2,
-                        max_df=0.98,
-                        sublinear_tf=True,
-                        max_features=50_000,
-                    ),
+                    _word_vectorizer(),
                 ),
                 (
                     "classifier",
@@ -128,36 +118,48 @@ def build_model(name: str, calibration_cv: int = 3) -> Pipeline:
                 ),
             ]
         )
+
     if name == "technical":
         return Pipeline(
             [
                 ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
                 ("scaler", StandardScaler()),
-                ("classifier", LogisticRegression(max_iter=2_000, class_weight="balanced")),
+                (
+                    "classifier",
+                    LogisticRegression(max_iter=2_000, class_weight="balanced"),
+                ),
             ]
         )
+
     raise ValueError(f"Modelo desconhecido: {name}")
 
 
 def _positive_probability(model: Any, inputs: Any) -> np.ndarray:
-    probabilities = model.predict_proba(inputs)
-    classes = list(model.classes_)
+    probabilities: np.ndarray = model.predict_proba(inputs)
+    classes: list[Any] = list(model.classes_)
     return np.asarray(probabilities[:, classes.index(1)], dtype=float)
 
 
 def _available_technical_columns(frame: pd.DataFrame) -> list[str]:
-    columns = [column for column in TECHNICAL_COLUMNS if column in frame.columns]
+    columns: list[str] = []
+    column: str
+    for column in TECHNICAL_COLUMNS:
+        if column in frame.columns:
+            columns.append(column)
+
     if not columns:
         raise ValueError("O corpus não contém atributos técnicos.")
+
     return columns
 
 
 def _training_frame(data_path: str | Path) -> pd.DataFrame:
-    frame = pd.read_csv(data_path)
-    required = {"text", "label", "split"}
-    missing = required.difference(frame.columns)
+    frame: pd.DataFrame = pd.read_csv(data_path)
+    required: set[str] = {"text", "label", "split"}
+    missing: set[str] = required.difference(frame.columns)
     if missing:
         raise ValueError(f"Colunas obrigatórias ausentes: {sorted(missing)}")
+
     return frame[frame["split"].isin(["train", "validation"])].copy()
 
 
@@ -168,19 +170,25 @@ def train_sklearn_model(
     seed: int = 42,
 ) -> dict[str, Any]:
     LOGGER.info("Iniciando treinamento do modelo %s.", model_name)
-    frame = _training_frame(data_path)
+    frame: pd.DataFrame = _training_frame(data_path)
     if frame.empty or frame["label"].nunique() != 2:
-        raise ValueError("Treinamento requer exemplos das duas classes em train/validation.")
+        raise ValueError(
+            "Treinamento requer exemplos das duas classes em train/validation."
+        )
+
     LOGGER.info("Treinamento com %s mensagens de train/validation.", len(frame))
-    y = frame["label"].astype(int).to_numpy()
-    min_class = int(frame["label"].value_counts().min())
+    y: np.ndarray = frame["label"].astype(int).to_numpy()
+    min_class: int = int(frame["label"].value_counts().min())
     if min_class < 2:
         raise ValueError("Treinamento requer pelo menos dois exemplos por classe.")
-    calibration_cv = max(2, min(3, min_class))
+
+    calibration_cv: int = max(2, min(3, min_class))
 
     if model_name == "hybrid":
+        validation_scores: dict[str, float]
+        text_model_name: str
         text_model_name, validation_scores = _select_text_model(frame)
-        artifact = _train_hybrid(
+        artifact: dict[str, Any] = _train_hybrid(
             frame,
             seed=seed,
             calibration_cv=calibration_cv,
@@ -188,9 +196,15 @@ def train_sklearn_model(
             validation_scores=validation_scores,
         )
     else:
-        model = build_model(model_name, calibration_cv=calibration_cv)
-        technical_columns = _available_technical_columns(frame) if model_name == "technical" else []
-        inputs = frame[technical_columns] if model_name == "technical" else frame["text"].fillna("")
+        model: Pipeline = build_model(model_name, calibration_cv=calibration_cv)
+        technical_columns: list[str] = []
+        inputs: pd.DataFrame | pd.Series
+        if model_name == "technical":
+            technical_columns = _available_technical_columns(frame)
+            inputs = frame[technical_columns]
+        else:
+            inputs = frame["text"].fillna("")
+
         model.fit(inputs, y)
         artifact = {
             "kind": "sklearn",
@@ -200,19 +214,28 @@ def train_sklearn_model(
             "threshold": 0.5,
         }
 
-    output = Path(output_path)
+    output: Path = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
+    warn_before_overwrite(output, LOGGER)
+    warn_before_overwrite(output.with_suffix(output.suffix + ".json"), LOGGER)
     joblib.dump(artifact, output)
-    metadata = {
+    class_counts: dict[str, int] = {}
+    label: Any
+    count: Any
+    for label, count in frame["label"].value_counts().to_dict().items():
+        class_counts[str(label)] = int(count)
+
+    metadata: dict[str, Any] = {
         "kind": artifact["kind"],
         "name": artifact["name"],
         "training_rows": len(frame),
         "seed": seed,
-        "classes": {str(key): int(value) for key, value in frame["label"].value_counts().to_dict().items()},
+        "classes": class_counts,
     }
     if artifact["kind"] == "hybrid":
         metadata["selected_text_model"] = artifact["selected_text_model"]
         metadata["validation_f1_phishing"] = artifact["validation_f1_phishing"]
+
     output.with_suffix(output.suffix + ".json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -223,23 +246,38 @@ def train_sklearn_model(
 def _select_text_model(frame: pd.DataFrame) -> tuple[str, dict[str, float]]:
     """Seleciona NB ou SVM pelo F1 de phishing na validação."""
 
-    train = frame[frame["split"] == "train"]
-    validation = frame[frame["split"] == "validation"]
+    train: Any = frame[frame["split"] == "train"]
+    validation: Any = frame[frame["split"] == "validation"]
     if train.empty or validation.empty or train["label"].nunique() != 2:
-        raise ValueError("A seleção do modelo textual requer treino e validação com as duas classes.")
-    train_min_class = int(train["label"].value_counts().min())
-    if train_min_class < 2:
-        raise ValueError("A seleção textual requer ao menos dois exemplos por classe no treino.")
-    scores: dict[str, float] = {}
-    for name in ("nb", "svm"):
-        candidate = build_model(name, calibration_cv=max(2, min(3, train_min_class)))
-        candidate.fit(train["text"].fillna(""), train["label"].astype(int))
-        predicted = candidate.predict(validation["text"].fillna(""))
-        scores[name] = float(
-            f1_score(validation["label"].astype(int), predicted, pos_label=1, zero_division=0)
+        raise ValueError(
+            "A seleção do modelo textual requer treino e validação com as duas classes."
         )
+
+    train_min_class: int = int(train["label"].value_counts().min())
+    if train_min_class < 2:
+        raise ValueError(
+            "A seleção textual requer ao menos dois exemplos por classe no treino."
+        )
+
+    scores: dict[str, float] = {}
+    name: str
+    for name in ("nb", "svm"):
+        candidate: Pipeline = build_model(
+            name, calibration_cv=max(2, min(3, train_min_class))
+        )
+        candidate.fit(train["text"].fillna(""), train["label"].astype(int))
+        predicted: np.ndarray = candidate.predict(validation["text"].fillna(""))
+        scores[name] = float(
+            f1_score(
+                validation["label"].astype(int), predicted, pos_label=1, zero_division=0
+            )
+        )
+
     # Em empate, SVM é escolhida por incorporar n-gramas de caracteres.
-    selected = max(("nb", "svm"), key=lambda name: (scores[name], name == "svm"))
+    def selection_score(model_name: str) -> tuple[float, bool]:
+        return scores[model_name], model_name == "svm"
+
+    selected: str = max(("nb", "svm"), key=selection_score)
     return selected, scores
 
 
@@ -257,18 +295,25 @@ def _train_hybrid(
     reajustados em todo o conjunto de desenvolvimento.
     """
 
-    y = frame["label"].astype(int).to_numpy()
-    technical_columns = _available_technical_columns(frame)
-    min_class = int(frame["label"].value_counts().min())
-    folds = max(2, min(5, min_class))
-    splitter = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
-    oof = np.zeros((len(frame), 2), dtype=float)
+    y: np.ndarray = frame["label"].astype(int).to_numpy()
+    technical_columns: list[str] = _available_technical_columns(frame)
+    min_class: int = int(frame["label"].value_counts().min())
+    folds: int = max(2, min(5, min_class))
+    LOGGER.debug(
+        "Híbrido: %s dobras; seed=%s; calibração=%s.", folds, seed, calibration_cv
+    )
+    splitter: StratifiedKFold = StratifiedKFold(
+        n_splits=folds, shuffle=True, random_state=seed
+    )
+    oof: np.ndarray = np.zeros((len(frame), 2), dtype=float)
 
+    holdout_index: np.ndarray
+    train_index: np.ndarray
     for train_index, holdout_index in splitter.split(frame, y):
-        fold_min_class = int(pd.Series(y[train_index]).value_counts().min())
-        fold_cv = max(2, min(calibration_cv, fold_min_class))
-        text_model = build_model(text_model_name, calibration_cv=fold_cv)
-        technical_model = build_model("technical")
+        fold_min_class: int = int(pd.Series(y[train_index]).value_counts().min())
+        fold_cv: int = max(2, min(calibration_cv, fold_min_class))
+        text_model: Pipeline = build_model(text_model_name, calibration_cv=fold_cv)
+        technical_model: Pipeline = build_model("technical")
         text_model.fit(frame.iloc[train_index]["text"].fillna(""), y[train_index])
         technical_model.fit(frame.iloc[train_index][technical_columns], y[train_index])
         oof[holdout_index, 0] = _positive_probability(
@@ -278,7 +323,9 @@ def _train_hybrid(
             technical_model, frame.iloc[holdout_index][technical_columns]
         )
 
-    meta_model = LogisticRegression(max_iter=1_000, class_weight="balanced", random_state=seed)
+    meta_model: LogisticRegression = LogisticRegression(
+        max_iter=1_000, class_weight="balanced", random_state=seed
+    )
     meta_model.fit(oof, y)
     text_model = build_model(text_model_name, calibration_cv=calibration_cv)
     technical_model = build_model("technical")
@@ -299,29 +346,54 @@ def _train_hybrid(
 
 def load_artifact(path: str | Path) -> dict[str, Any]:
     LOGGER.debug("Carregando artefato do classificador.")
-    artifact = joblib.load(path)
+    artifact: dict[str, Any] = joblib.load(path)
     if not isinstance(artifact, dict) or "kind" not in artifact:
         raise ValueError("Artefato de modelo inválido.")
+
     return artifact
 
 
 def predict_frame(artifact: dict[str, Any], frame: pd.DataFrame) -> pd.DataFrame:
     """Retorna uma cópia com probabilidade e classe predita."""
 
-    output = frame.copy()
+    output: pd.DataFrame = frame.copy()
     if artifact["kind"] == "hybrid":
-        columns = artifact["technical_columns"]
-        text_probability = _positive_probability(artifact["text_model"], output["text"].fillna(""))
-        technical_probability = _positive_probability(artifact["technical_model"], output[columns])
-        probability = _positive_probability(
-            artifact["meta_model"], np.column_stack([text_probability, technical_probability])
+        columns: list[str] = artifact["technical_columns"]
+        text_probability: np.ndarray = _positive_probability(
+            artifact["text_model"], output["text"].fillna("")
+        )
+        technical_probability: np.ndarray = _positive_probability(
+            artifact["technical_model"], output[columns]
+        )
+        probability: np.ndarray = _positive_probability(
+            artifact["meta_model"],
+            np.column_stack([text_probability, technical_probability]),
         )
         output["text_probability"] = text_probability
         output["technical_probability"] = technical_probability
     elif artifact["name"] == "technical":
-        probability = _positive_probability(artifact["model"], output[artifact["technical_columns"]])
+        probability = _positive_probability(
+            artifact["model"], output[artifact["technical_columns"]]
+        )
     else:
-        probability = _positive_probability(artifact["model"], output["text"].fillna(""))
+        probability = _positive_probability(
+            artifact["model"], output["text"].fillna("")
+        )
+
     output["probability_phishing"] = probability
-    output["prediction"] = (probability >= float(artifact.get("threshold", 0.5))).astype(int)
+    output["prediction"] = (
+        probability >= float(artifact.get("threshold", 0.5))
+    ).astype(int)
     return output
+
+
+def _word_vectorizer() -> TfidfVectorizer:
+    """Cria TF-IDF independente para cada treino, sem compartilhar vocabulário."""
+    return TfidfVectorizer(
+        analyzer="word",
+        ngram_range=(1, 2),
+        min_df=2,
+        max_df=0.98,
+        sublinear_tf=True,
+        max_features=50_000,
+    )

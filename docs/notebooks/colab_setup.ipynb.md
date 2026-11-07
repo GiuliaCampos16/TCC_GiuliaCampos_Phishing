@@ -6,7 +6,7 @@ Orienta instalação, diagnóstico de GPU e comandos BERT no Colab.
 
 ## Papel e workflow
 
-As quatro células de código oferecem instalação editável (clone/cd comentados como modelo), impressão de versões/CUDA/GPU, train-bert e evaluate-bert. O corpus deve estar disponível previamente no ambiente. O notebook não baixa dados privados nem monta o Drive automaticamente.
+Células mantêm instalação, diagnóstico, train-bert e evaluate-bert. O diagnóstico separa imports, versões e identificação de GPU em blocos, com variáveis anotadas e if explícito. Outputs ficam limpos. Os testes analisam apenas Python, sem executar comandos Colab ou carregar modelos.
 
 ## Entradas e saídas
 

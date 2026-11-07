@@ -13,9 +13,9 @@ from pathlib import Path
 from types import FrameType
 
 import pytest
+from _pytest.capture import CaptureResult
 
 from tcc_phishing.logging_utils import get_logger, setup_logging
-
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[1]
 
@@ -58,7 +58,7 @@ def test_logs_levels_utf8_and_actual_source_line(
     logger.warning("Aviso de exemplo")
     logger.error("Erro de exemplo")
 
-    captured: pytest.CaptureResult[str] = capsys.readouterr()
+    captured: CaptureResult[str] = capsys.readouterr()
     contents: str = log_path.read_text(encoding="utf-8")
     assert captured.out == ""
     assert captured.err == contents
@@ -112,7 +112,7 @@ def test_file_failure_keeps_console_available(
     setup_logging(blocker / "execution.log")
     get_logger(__name__).info("execução continua")
 
-    captured: pytest.CaptureResult[str] = capsys.readouterr()
+    captured: CaptureResult[str] = capsys.readouterr()
     assert "WARNING |" in captured.err
     assert "usando somente o console" in captured.err
     assert "execução continua" in captured.err
@@ -124,8 +124,11 @@ def test_import_does_not_configure_logging_or_create_files(tmp_path: Path) -> No
         [
             sys.executable,
             "-c",
-            "import logging; from tcc_phishing.logging_utils import get_logger; "
-            "get_logger('example'); assert not logging.getLogger('tcc_phishing').handlers",
+            "import logging\n"
+            "from tcc_phishing.logging_utils import get_logger\n"
+            "\n"
+            "get_logger('example')\n"
+            "assert not logging.getLogger('tcc_phishing').handlers\n",
         ],
         cwd=tmp_path,
         stdin=subprocess.DEVNULL,
@@ -146,7 +149,12 @@ def test_cli_keeps_json_stdout_separate_from_logs(tmp_path: Path) -> None:
     environment: dict[str, str] = dict(os.environ, PYTHONIOENCODING="utf-8")
     raw_path: Path = tmp_path / "raw"
     created: subprocess.CompletedProcess[str] = subprocess.run(
-        [sys.executable, str(PROJECT_ROOT / "scripts/create_demo_data.py"), "--output", str(raw_path)],
+        [
+            sys.executable,
+            str(PROJECT_ROOT / "scripts/create_demo_data.py"),
+            "--output",
+            str(raw_path),
+        ],
         cwd=tmp_path,
         env=environment,
         stdin=subprocess.DEVNULL,
@@ -155,7 +163,9 @@ def test_cli_keeps_json_stdout_separate_from_logs(tmp_path: Path) -> None:
         encoding="utf-8",
         check=True,
     )
-    config: dict = yaml.safe_load((PROJECT_ROOT / "configs/demo.yaml").read_text(encoding="utf-8"))
+    config: dict = yaml.safe_load(
+        (PROJECT_ROOT / "configs/demo.yaml").read_text(encoding="utf-8")
+    )
     config["sources"][0]["path"] = str(raw_path / "phishing")
     config["sources"][1]["path"] = str(raw_path / "legitimate")
     config["output"] = str(tmp_path / "corpus.csv")
@@ -186,11 +196,16 @@ def test_cli_failure_preserves_exit_code_without_recording_private_error(
     tmp_path: Path,
 ) -> None:
     private_value: str = "PRIVATE_MAIL_BODY_SENTINEL"
-    code: str = (
-        "from tcc_phishing import cli; "
-        "cli.command_train = lambda args: (_ for _ in ()).throw(ValueError('" + private_value + "')); "
-        "cli.main(['--verbose', 'train', '--data', 'unused', '--model', 'nb', '--output', 'unused'])"
-    )
+    code: str = f"""from tcc_phishing import cli
+
+
+def fail(args: object) -> None:
+    raise ValueError({private_value!r})
+
+
+cli.command_train = fail
+cli.main(['--verbose', 'train', '--data', 'unused', '--model', 'nb', '--output', 'unused'])
+"""
     result: subprocess.CompletedProcess[str] = subprocess.run(
         [sys.executable, "-c", code],
         cwd=tmp_path,

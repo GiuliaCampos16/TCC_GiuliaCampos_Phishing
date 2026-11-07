@@ -20,15 +20,15 @@ Dependências internas detalhadas:
 
 - [src/tcc_phishing/evaluation.py](../src/tcc_phishing/evaluation.py.md)
 
-Imports encontrados (incluindo opcionais/locais): `pandas`, `tcc_phishing.evaluation`.
+Imports encontrados (incluindo opcionais/locais): `__future__`, `pandas`, `tcc_phishing.evaluation`, `typing`.
 
 ## Funções e classes
 
 | Símbolo/assinatura atual | Responsabilidade |
 |---|---|
-| `test_external_sources_are_reported_by_their_observable_error_type()` | Confere recall de fonte só phishing e falsos positivos de fonte só legítima. |
+| `test_external_sources_are_reported_by_their_observable_error_type() -> None` | Confere recall de fonte só phishing e falsos positivos de fonte só legítima. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 

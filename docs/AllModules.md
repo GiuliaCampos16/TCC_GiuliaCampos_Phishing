@@ -1,5 +1,7 @@
 # AllModules — mapa do projeto
 
+[Resumo da refatoração e verificações](REFATORACAO.md)
+
 Inventário de código, scripts, testes e configurações em 07/11/2026. Cada arquivo tem uma página própria com workflow, funções, dependências e limites. A documentação descreve o comportamento atual; recursos implementados podem ainda não ter sido executados cientificamente.
 
 [TODO e evidências atuais](../TODO.txt) · [Convenções de código](CONVENCOES.md) · [README](../README.md) · [Guia de estudo](../GUIA_DE_ESTUDO.md) · [Status histórico](../STATUS_DO_PLANO.md)
@@ -38,6 +40,7 @@ A preparação separa as fontes externas do treinamento. O protocolo principal c
 | `src/tcc_phishing/evaluation.py` | [Calcula métricas, incerteza, análises de estresse e comparação pareada.](src/tcc_phishing/evaluation.py.md) |
 | `src/tcc_phishing/patterns.py` | [Marca indícios descritivos de persuasão e ações solicitadas para revisão.](src/tcc_phishing/patterns.py.md) |
 | `src/tcc_phishing/logging_utils.py` | [Centraliza logs legíveis no console e em arquivo com origem de cada registro.](src/tcc_phishing/logging_utils.py.md) |
+| `src/tcc_phishing/inference.py` | [Compartilha o preparo de mensagens para CLI e Streamlit.](src/tcc_phishing/inference.py.md) |
 
 ## Módulos exploratórios
 
@@ -65,6 +68,7 @@ A preparação separa as fontes externas do treinamento. O protocolo principal c
 | `scripts/build_results_table.py` | [Agrega metrics.json em tabela CSV e LaTeX para os resultados.](scripts/build_results_table.py.md) |
 | `scripts/build_presentation.py` | [Gera a apresentação editável OOXML, PDF e visão geral com 12 slides.](scripts/build_presentation.py.md) |
 | `scripts/build_speaker_notes.py` | [Cria PDF de ensaio com miniatura e fala de cada slide.](scripts/build_speaker_notes.py.md) |
+| `scripts/__init__.py` | [Identifica as ferramentas auxiliares como pacote sem executá-las.](scripts/__init__.py.md) |
 
 ## Testes
 
@@ -80,6 +84,8 @@ A preparação separa as fontes externas do treinamento. O protocolo principal c
 | `tests/test_evaluation.py` | [Confere resumos externos de fontes só phishing e só legítimas.](tests/test_evaluation.py.md) |
 | `tests/test_llm.py` | [Valida extração de JSON com prefixo e rejeição de classe desconhecida, sem carregar LLM.](tests/test_llm.py.md) |
 | `tests/test_legitimate_mailbox.py` | [Confere remoção de histórico citado e preservação de texto normal no importador.](tests/test_legitimate_mailbox.py.md) |
+| `tests/test_code_conventions.py` | [Verifica automaticamente tipagem explícita e fluxo de controle legível.](tests/test_code_conventions.py.md) |
+| `tests/test_runtime_contracts.py` | [Testa integrações opcionais com modelos, rede e compilação simulados.](tests/test_runtime_contracts.py.md) |
 
 ## Configurações e suporte
 

@@ -7,8 +7,8 @@ descritivas auditáveis.
 
 from __future__ import annotations
 
-import re
 
+import re
 
 PATTERNS: dict[str, tuple[str, ...]] = {
     "persuasao_urgencia": (
@@ -43,9 +43,18 @@ PATTERNS: dict[str, tuple[str, ...]] = {
         r"\bganh(?:ou|ador|e)\b",
         r"\breembolso\b",
     ),
-    "acao_clicar": (r"\bclique\b", r"\bacesse\b", r"\bentre\s+no\s+(?:site|link)\b", r"<URL>"),
+    "acao_clicar": (
+        r"\bclique\b",
+        r"\bacesse\b",
+        r"\bentre\s+no\s+(?:site|link)\b",
+        r"<URL>",
+    ),
     "acao_abrir_anexo": (r"\banexo\b", r"\bbaixe\b", r"\bdownload\b", r"\barquivo\b"),
-    "acao_responder": (r"\bresponda\b", r"\bretorne\b", r"\benvie\s+(?:por|este)\s+e-?mail\b"),
+    "acao_responder": (
+        r"\bresponda\b",
+        r"\bretorne\b",
+        r"\benvie\s+(?:por|este)\s+e-?mail\b",
+    ),
     "acao_pagar": (r"\bpague\b", r"\bpix\b", r"\bboleto\b", r"\btransfer[eê]ncia\b"),
     "acao_fornecer_dados": (
         r"\bsenha\b",
@@ -59,9 +68,17 @@ PATTERNS: dict[str, tuple[str, ...]] = {
 
 
 def detect_patterns(text: str) -> dict[str, int]:
-    lowered = (text or "").casefold()
-    return {
-        name: int(any(re.search(pattern, lowered, flags=re.IGNORECASE) for pattern in expressions))
-        for name, expressions in PATTERNS.items()
-    }
+    lowered: str = (text or "").casefold()
+    detected: dict[str, int] = {}
+    name: str
+    expressions: tuple[str, ...]
+    pattern: str
 
+    for name, expressions in PATTERNS.items():
+        detected[name] = 0
+        for pattern in expressions:
+            if re.search(pattern, lowered, flags=re.IGNORECASE):
+                detected[name] = 1
+                break
+
+    return detected

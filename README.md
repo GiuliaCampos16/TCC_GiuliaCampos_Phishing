@@ -10,12 +10,19 @@ O protocolo principal compara Naive Bayes, Regressão Logística, SVM linear e
 BERTimbau. Modelos técnicos/híbridos e Qwen existem no código, mas são
 exploratórios e não fazem parte dos resultados exigidos no TCC atual.
 
-**Próximo passo (conferido em 02/10/2026):** após a pesquisadora confirmar a
-revisão de privacidade, o arquivo `data/private/legitimos/legitimos_candidatos.csv`
-tem 504 linhas com `revisado_privacidade=1`; exatamente 300 candidatas têm
-também `incluir=1`. Ainda não existem `legitimos.csv` nem o corpus real.
-Execute `finalize` na seção 3 antes de `prepare`. Não reexecute `scan` sobre a
-planilha revisada: isso a sobrescreveria.
+**Próximo passo (07/11/2026):** auditar o corpus já existente, suas exclusões e
+campanhas, resolver a meta de phishing (297 após filtros) e congelar o protocolo
+antes do treinamento científico. A base legítima final tem 300 mensagens e o
+corpus principal tem 597. Os comandos de preparação abaixo documentam o fluxo;
+reexecutá-los pode sobrescrever trabalho já revisado.
+
+A refatoração técnica dos sete grupos foi concluída com tipos explícitos,
+blocos de controle expandidos, logging e documentação por módulo. Para verificar
+alterações, instale o extra `dev` e execute `python -m pytest` e `python -m mypy`.
+O extra `presentation` instala Pillow; `data` inclui openpyxl e Jinja2. XeLaTeX,
+BibTeX, pdftoppm e fontes Arial precisam estar disponíveis no sistema para gerar
+os materiais acadêmicos. Os geradores aceitam `--source-dir`, `--output-dir` e
+`--font-dir`; consulte `--help` e as páginas individuais antes de executá-los.
 
 ## O que cada etapa produz
 
@@ -45,8 +52,9 @@ do ambiente virtual pode apontar para o atalho da Microsoft Store:
 & 'C:\Users\giuli\AppData\Local\Python\bin\python.exe' -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install -e ".[app,dev,data]"
+python -m pip install -e ".[app,dev,data,presentation]"
 python -m pytest -q
+python -m mypy
 ```
 
 Se o ambiente já existir, basta ativá-lo. O extra `data` instala `openpyxl`,
@@ -72,7 +80,9 @@ Para testar a interface com esse modelo, execute
 `artifacts/demo-nb.joblib`. O caminho padrão da interface é
 `artifacts/svm.joblib`, criado somente no treinamento real da SVM.
 
-## 3. Concluir a base de e-mails legítimos
+## 3. Preparar uma coleção de e-mails legítimos
+
+**Estado atual:** esta etapa já foi executada para a coleção existente. As instruções abaixo servem para uma nova coleção ou reprocessamento deliberado; não é necessário repetir `scan` ou `finalize` agora.
 
 A coleta textual da RNP já produziu 300 registros em `data/raw/rnp/rnp.csv`.
 **Não reexecute** `scripts/collect_rnp_catalog.py` sem desejar uma nova coleta:

@@ -36,8 +36,9 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `dataclasses`, `
 | `LlamaCppLLM.__post_init__(self) -> None` | Carrega backend, valida ambiente e prepara modelo/tokenizador. |
 | `LlamaCppLLM.classify(self, messages: list[dict]) -> tuple[dict[str, Any], str]` | Gera resposta e retorna JSON interpretado junto do texto bruto. |
 | `evaluate_llm(data_path: str \| Path, output_path: str \| Path, model_name: str=DEFAULT_LLM_MODEL, gguf_path: str \| None=None, split: str='test', few_shot: bool=False, limit: int \| None=None, seed: int=42) -> pd.DataFrame` | Avalia mensagens e exporta predições e falhas individuais. |
+| `_technical_values(row: pd.Series) -> dict[str, Any]` | Isola a fronteira pandas: uma linha pode misturar strings e números. |
 
-As assinaturas refletem o código atual. A tipagem completa dos módulos antigos será feita nas etapas registradas no TODO.
+As assinaturas refletem o código refatorado. Argumentos, retornos e variáveis próprias têm anotações explícitas; Any fica documentado nas fronteiras dinâmicas e nos dados heterogêneos.
 
 ## Falhas, limites e reexecução
 
