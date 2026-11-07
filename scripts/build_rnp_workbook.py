@@ -6,11 +6,17 @@ import argparse
 import csv
 import json
 from datetime import datetime
+from logging import Logger
 from pathlib import Path
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.worksheet.table import Table, TableStyleInfo
+
+from tcc_phishing.logging_utils import get_logger, setup_logging
+
+
+LOGGER: Logger = get_logger("scripts.build_rnp_workbook")
 
 
 HEADER_FILL = PatternFill("solid", fgColor="1F4E78")
@@ -161,6 +167,7 @@ def build(dataset: Path, audit: Path, metadata: Path, output: Path) -> None:
 
     output.parent.mkdir(parents=True, exist_ok=True)
     workbook.save(output)
+    LOGGER.info("Planilha RNP salva: %s mensagens; quatro abas.", len(dataset_rows))
 
 
 def main() -> None:
@@ -175,4 +182,21 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    LOGGER.info("Iniciando script build_rnp_workbook.")
+
+    error: BaseException
+    try:
+        main()
+    except KeyboardInterrupt:
+        LOGGER.warning("Script interrompido pelo usuário.")
+        raise
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Script encerrado por validação.")
+        raise
+    except Exception as error:
+        LOGGER.error("Falha no script (%s).", type(error).__name__)
+        raise
+    else:
+        LOGGER.info("Script build_rnp_workbook concluído.")

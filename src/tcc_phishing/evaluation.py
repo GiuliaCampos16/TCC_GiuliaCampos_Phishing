@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from logging import Logger
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -18,6 +19,11 @@ from sklearn.metrics import (
 )
 
 from .models import load_artifact, predict_frame
+
+from .logging_utils import get_logger
+
+
+LOGGER: Logger = get_logger(__name__)
 
 
 def metric_summary(y_true: np.ndarray, y_pred: np.ndarray, probabilities: np.ndarray) -> dict[str, float | list]:
@@ -169,6 +175,7 @@ def evaluate_model(
     bootstrap_repetitions: int = 1_000,
     seed: int = 42,
 ) -> dict:
+    LOGGER.info("Iniciando avaliação do split %s.", split)
     frame = pd.read_csv(data_path)
     evaluation_frame = frame[frame["split"] == split].copy()
     if evaluation_frame.empty:
@@ -211,12 +218,14 @@ def evaluate_model(
             report["stress_13_percent"] = _metrics_for_frame(stress)
         write_confusion_csv(report["metrics"], output / "confusion_matrix.csv")
     (output / "metrics.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    LOGGER.info("Avaliação concluída: %s mensagens; relatórios em %s.", len(predictions), output)
     return report
 
 
 def mcnemar_exact(first_predictions: str | Path, second_predictions: str | Path) -> dict[str, float | int]:
     """Teste exato de McNemar sobre os mesmos IDs de mensagens."""
 
+    LOGGER.info("Iniciando comparação pareada de predições.")
     first = pd.read_csv(first_predictions)[["record_id", "label", "prediction"]]
     second = pd.read_csv(second_predictions)[["record_id", "prediction"]]
     merged = first.merge(second, on="record_id", suffixes=("_first", "_second"), validate="one_to_one")
@@ -226,6 +235,7 @@ def mcnemar_exact(first_predictions: str | Path, second_predictions: str | Path)
     second_only = int((~first_correct & second_correct).sum())
     discordant = first_only + second_only
     p_value = float(binomtest(min(first_only, second_only), discordant, 0.5).pvalue) if discordant else 1.0
+    LOGGER.info("Comparação concluída: %s pares; %s discordantes.", len(merged), discordant)
     return {
         "n": len(merged),
         "first_correct_second_wrong": first_only,

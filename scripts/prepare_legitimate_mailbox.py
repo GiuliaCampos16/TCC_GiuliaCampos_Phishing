@@ -18,11 +18,17 @@ import csv
 import hashlib
 import re
 from datetime import datetime
+from logging import Logger
 from pathlib import Path
 
 from tcc_phishing.anonymize import anonymize_text, normalize_for_deduplication
 from tcc_phishing.email_parser import iter_mbox
 from tcc_phishing.prepare import language_score
+
+from tcc_phishing.logging_utils import get_logger, setup_logging
+
+
+LOGGER: Logger = get_logger("scripts.prepare_legitimate_mailbox")
 
 
 CANDIDATE_FIELDS = [
@@ -152,6 +158,7 @@ def scan(paths: list[Path], output: Path, reserve: int, minimum_length: int) -> 
     )
     write_csv(output, CANDIDATE_FIELDS, rows)
     print(f"Arquivo: {output}")
+    LOGGER.info("Scan concluído: %s mensagens lidas; %s candidatas para revisão.", len(rows), min(len(candidates), reserve))
     print(f"Mensagens lidas: {len(rows)}")
     print(f"Candidatos para revisão: {min(len(candidates), reserve)}")
 
@@ -187,6 +194,7 @@ def finalize(input_path: Path, output: Path, target: int) -> None:
         for row in approved
     ]
     write_csv(output, FINAL_FIELDS, final_rows)
+    LOGGER.info("Base legítima finalizada: %s mensagens.", len(final_rows))
     print(f"Base final: {output} ({len(final_rows)} mensagens)")
 
 
@@ -225,4 +233,21 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    LOGGER.info("Iniciando script prepare_legitimate_mailbox.")
+
+    error: BaseException
+    try:
+        main()
+    except KeyboardInterrupt:
+        LOGGER.warning("Script interrompido pelo usuário.")
+        raise
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Script encerrado por validação.")
+        raise
+    except Exception as error:
+        LOGGER.error("Falha no script (%s).", type(error).__name__)
+        raise
+    else:
+        LOGGER.info("Script prepare_legitimate_mailbox concluído.")

@@ -1,0 +1,185 @@
+TODO DO PROJETO — revisão em 07/11/2026
+
+Legenda: [x] concluído; [~] parcialmente concluído; [ ] pendente;
+         [D] depende de decisão humana, autorização ou recurso externo.
+
+Este inventário consolida GUIA_DE_ESTUDO.md e STATUS_DO_PLANO.md (02/10/2026),
+confrontados com código, contagens dos CSVs e artefatos locais. Existência de um
+arquivo comprova sua presença, não a validade científica nem a revisão humana.
+Dados privados foram conferidos por contagens, sem transcrever mensagens aqui.
+Documentação navegável: docs/AllModules.md. Regras: docs/CONVENCOES.md.
+
+CONCLUÍDO — SOFTWARE E INFRAESTRUTURA
+
+[x] Estrutura Python instalável e CLI tcc-phishing/python -m tcc_phishing.
+    Evidência: pyproject.toml; cli.py; __main__.py.
+[x] Parser offline de EML/MBOX, assunto/corpo MIME, HTML e extensões de anexos;
+    leitores de fontes CSV/texto na preparação. Não visita links nem executa anexos.
+    Evidência: email_parser.py; prepare.py; testes correspondentes.
+[x] Anonimização de identificadores comuns e nomes conhecidos, normalização,
+    filtro de idioma, hashes exatos e agrupamento de campanhas por similaridade.
+    Evidência: anonymize.py; prepare.py; testes de anonimização e campanhas.
+[x] Split por campanha, aproximadamente 70/15/15, com semente configurável.
+    Evidência: grouped_split; configs/default.yaml; teste de não cruzamento.
+[x] NB, regressão logística e SVM calibrada com TF-IDF; adaptador BERTimbau.
+    Evidência: models.py e bert_model.py. Implementação não equivale a treino real.
+[x] Métricas, bootstrap estratificado, visões balanceada/13%, matriz de confusão,
+    comparação exata de McNemar e avaliação externa separada por fonte/classe.
+    Evidência: evaluation.py; tests/test_evaluation.py.
+[x] Exportação de predições e erros e amostra para revisão humana dos padrões.
+    Evidência: evaluate/review-sample; patterns.py. Anotação humana segue pendente.
+[x] Aplicativo Streamlit e comandos de classificação de texto/EML.
+    Evidência: streamlit_app.py; command_predict. Uso demonstrativo local.
+[x] Scripts de coleta, planilha RNP, demo, tabelas, slides e roteiro de falas.
+    Evidência: scripts/; artefatos do anteprojeto. Não foram regenerados nesta etapa.
+[x] Estrutura inicial da monografia: resumo/abstract, capítulos, bibliografia,
+    apêndices e PDF; anteprojeto, apresentação editável e PDFs de apoio presentes.
+    Evidência: monografia/ e anteprojeto/. Normas oficiais ainda não confirmadas.
+[x] Notebook e roteiro provisório para execução BERT no Colab.
+    Evidência: notebooks/. Disponibilidade não comprova treino em GPU.
+[x] Base sintética separada e fluxo NB demonstrativo implementados.
+    Evidência: scripts/create_demo_data.py; configs/demo.yaml; relatórios demo.
+[x] Suíte original com 14 testes aprovada antes desta entrega.
+    Evidência: python -m pytest -q na inspeção. Verificação final descrita abaixo.
+[x] Logging compartilhado, console stderr e arquivo logs/tcc_phishing.log;
+    nível/módulo/arquivo/linha, configuração repetível e fallback para console.
+    Evidência: logging_utils.py; integração dos entrypoints; tests/test_logging.py.
+[x] Documentação individual de código/configurações/notebook/PowerShell,
+    índice AllModules e convenções para as próximas refatorações.
+    Evidência: docs/; links de navegação no README.
+
+CONCLUÍDO — EVIDÊNCIAS LOCAIS DE DADOS
+
+[x] RNP: 300 transcrições em data/raw/rnp/rnp.csv.
+    Evidência: contagem do CSV; coleta/auditoria/metadados e XLSX locais.
+    Metadados locais confirmam 313 itens inspecionados e 13 duplicatas exatas excluídas.
+[x] MBOX legítimo já varrido: 504 linhas na planilha; 400 com status candidato;
+    300 com incluir=1; 504 com revisado_privacidade=1.
+    Evidência: contagens de legitimos_candidatos.csv. Revisão de privacidade
+    confirmada anteriormente pela pesquisadora; não foi repetida nesta etapa.
+[x] Finalização da base legítima já executada: 300 linhas, todas label=0.
+    Evidência: data/private/legitimos/legitimos.csv. O status antigo estava defasado.
+[x] Corpus principal já criado: 597 linhas, 300 legítimas e 297 phishing;
+    splits train=417, validation=90, test=90; nenhuma linha external.
+    Evidência: data/processed/corpus.csv. Não foi regenerado nesta etapa.
+[x] Não cruzamento dos IDs de campanha nos splits principais do corpus atual.
+    Evidência: contagem local de campanhas com mais de um split igual a zero.
+    Isso não substitui inspeção dos agrupamentos ou de similaridade entre fontes.
+
+PARCIALMENTE CONCLUÍDO
+
+[~] Meta mínima de 300 mensagens válidas por classe após todos os filtros.
+    Evidência: 297 phishing e 300 legítimas no corpus atual.
+    Próximo: auditar as exclusões e decidir com o orientador se a coleta será
+    ampliada ou se a limitação será documentada. Depende de rótulos/licenças.
+[~] Fonte externa Phishing Pot: 620 arquivos .eml presentes localmente.
+    Evidência: contagem de data/raw/phishing_pot; ausentes do corpus atual.
+    Próximo: verificar completude da coleta, termos, idioma, datas e rótulos.
+    Arquivos presentes não comprovam download completo nem aptidão científica.
+[~] Fontes externas e independência entre conjuntos.
+    Evidência: caminhos configurados; sem external no corpus e sem Ubuntu-BR local.
+    Próximo: decidir fontes opcionais e auditar templates entre fontes principais
+    e externas. O código agrupa campanhas separadamente, sem agrupamento cruzado.
+[~] Documentos de acompanhamento e instruções de próximo passo.
+    Evidência: trechos históricos do README/STATUS dizem que os CSVs ainda não existem;
+    os arquivos já estão presentes. Este TODO registra a situação atual.
+    Próximo: reconciliar os textos históricos com a auditoria do corpus, sem
+    recomendar reexecução de scan/finalize/prepare sobre trabalho já revisado.
+[~] Planilha RNP descreve a fonte como externa, mas default.yaml usa role=main.
+    Evidência: texto do resumo em build_rnp_workbook.py e configuração principal.
+    Próximo: corrigir a descrição na etapa de revisão dos scripts/artefatos.
+[~] Dependências e portabilidade dos scripts acadêmicos.
+    Evidência: Pillow, fontes Windows, XeLaTeX/pdftoppm e exportação LaTeX por
+    pandas/Jinja2 usados; nem todos estão declarados nos extras do projeto.
+    Próximo: declarar um extra apropriado e tornar caminhos configuráveis.
+
+PENDENTE — AUDITORIA E PROTOCOLO CIENTÍFICO
+
+[ ] Consolidar planilha de fontes: origem, classe, período, formato, quantidade
+    bruta, português, duplicatas, total final, termos/licenças e limitações.
+    Depende de coleta auditada; usar data/README.md e o guia de estudo.
+[ ] Auditar amostra de rótulos, critérios para hoax e casos ambíguos; revisar
+    privacidade residual, anonimização, diversidade da classe legítima e viés de fonte.
+    Depende da pesquisadora e de critério validado com o orientador.
+[ ] Inspecionar maiores campanhas e exemplos próximos do limiar; conferir
+    duplicatas/near-duplicates entre bases principal e externas.
+    Depende de corpus/fontes auditados; não corrigir o protocolo olhando o teste.
+[ ] Definir uso comparável de treino e validação para os modelos.
+    Evidência: clássicos ajustam train+validation; BERT ajusta train e escolhe
+    checkpoint com validation. Decidir e registrar antes da avaliação definitiva.
+[ ] Congelar protocolo, configuração, semente e hash/versão do corpus após auditoria.
+    Registrar alterações e impedir decisões retrospectivas com base no teste.
+[ ] Manter diário por execução: data/hora, commit, config, seed, hash do corpus,
+    modelo/checkpoint, hardware, versões, tempos, métricas, saídas e falhas.
+[ ] Treinar definitivamente NB, regressão logística e SVM no corpus congelado.
+    Evidência atual: somente artefatos demo-nb/demo-technical/demo-hybrid locais;
+    não há evidência inspecionada de treinamento científico definitivo.
+[ ] Fazer fine-tuning e avaliação do BERTimbau em GPU com sementes registradas.
+    Depende de ambiente compatível e autorização de processamento dos dados.
+[ ] Avaliar modelos no mesmo teste; guardar predições por record_id, recall/F1
+    phishing, precisão, macro-F1, PR-AUC, acurácia balanceada, confusão e intervalos.
+    Depende de protocolo congelado. Cenário de 13% é simulação de estresse.
+[ ] Comparar erros pareados com McNemar e avaliar fontes externas por fonte/período.
+    Reportar recall nas fontes só phishing e falsos positivos nas só legítimas.
+[ ] Ler falsos negativos e falsos positivos; revisar manualmente pelo menos
+    100 mensagens para persuasão/ação. review-sample gera até 100, sem completar
+    exemplos inexistentes; combinar cobertura e revisão conforme protocolo aprovado.
+[ ] Gerar tabelas, matrizes e figuras apenas dos experimentos reais reproduzidos.
+    Usar build_results_table com reports/generated/real/test explicitamente;
+    o padrão amplo do script pode agregar relatórios sintéticos.
+[ ] Preencher resultados/discussão/conclusão e limitações da monografia;
+    registrar custos, truncamento de mensagens e eventual ausência de vantagem BERT.
+[ ] Revisar bibliografia, consistência metodológica, reprodução, normas e versão
+    final de monografia/apresentação após concluir resultados científicos.
+
+PENDENTE — REFATORAÇÃO COMPLETA, EM ETAPAS
+
+Regra geral: seguir docs/CONVENCOES.md; preservar nomes públicos, comandos,
+colunas, rótulos, seeds e formatos dos modelos. Não alterar ciência junto de estilo.
+Cada grupo exige atualizar documentação, executar testes relevantes e registrar
+no TODO o que mudou e qualquer incompatibilidade deliberada.
+
+[ ] 1. Parsing e anonimização: email_parser, anonymize e testes; tipos de argumentos,
+    retornos, globais, locais e atributos; comentários sobre MIME, fallback e regex.
+[ ] 2. Preparação e padrões: leitores, filtros, união de campanhas e split; explicitar
+    estruturas/tipos e separar blocos de leitura, transformação, validação e gravação.
+[ ] 3. Modelos e avaliação: pipelines, calibração, híbrido, BERT/LLM, bootstrap e
+    McNemar; nomes claros, tipos e explicação de etapas estatísticas complexas.
+[ ] 4. CLI e Streamlit: reduzir repetição, separar entrada/preparo/inferência/saída,
+    tipar estruturas e manter compatibilidade de comandos e JSON.
+[ ] 5. Scripts e notebook: tipagem, legibilidade, parametrização de caminhos/fontes,
+    dependências externas, clareza de efeitos e segurança contra sobrescrita acidental.
+[ ] 6. Testes e configuração de análise estática: tipar fixtures/auxiliares,
+    revisar cobertura dos contratos e escolher ferramenta/rigor após a revisão.
+[ ] 7. Revisão final humana: ao menos uma linha em branco nas mudanças de contexto;
+    comentários que expliquem objetivo/razão, não apenas repitam a instrução.
+    Variáveis de for/desempacotamento terão anotações prévias quando necessário.
+
+DEPENDÊNCIAS EXTERNAS E DECISÕES
+
+[D] Orientador: validar phishing/hoax, meta mínima, comparação justa e fontes externas.
+[D] Confirmar modelo oficial e normas UERJ, dados pré-textuais, folha de aprovação,
+    banca e datas. O nome do orientador já consta do LaTeX, segundo o status anterior.
+[D] Confirmar termos/licenças por fonte na data de coleta e regras de divulgação.
+[D] Decidir uso de GPU local/Colab e proteção/autorização de dados privados; verificar
+    sincronização do OneDrive. .gitignore não impede sincronização.
+[D] Confirmar Qwen, modelos técnicos/híbridos, agentes, navegação/JavaScript e Gmail
+    como trabalhos futuros. Eventual API paga depende de decisão do orientador;
+    não é requisito do núcleo NB/regressão logística/SVM/BERTimbau.
+
+VERIFICAÇÃO DESTA ENTREGA
+
+[x] Suíte final aprovada: 20 testes (14 anteriores e 6 de logging/CLI).
+    Comando: python -m pytest -q; saída integral aprovada, código 0.
+[x] Fluxo sintético executado em TemporaryDirectory: 36 mensagens, splits 24/6/6,
+    NB ajustado em 30 mensagens, avaliação de 6 e predição concluídas; JSON separado
+    dos logs; metrics.json, predictions.csv, errors.csv e confusion_matrix.csv criados.
+[x] Conferidos 39 arquivos com páginas individuais, mais AllModules e convenções:
+    41 páginas Markdown em docs, nenhum link relativo quebrado e UTF-8 legível.
+[x] Sintaxe/compilação do código conferidas; AST aceita sintaxe de Python 3.10.
+    Runtime de teste local: Python 3.14; isso não substitui matriz de runtimes.
+[x] Ajuda CLI verificada para os seis scripts com argparse; geradores sem parser
+    inspecionados sem executar, pois substituiriam artefatos acadêmicos.
+[x] Treze arquivos locais protegidos (dados, modelos demo e apresentação) mantiveram
+    os mesmos hashes durante o fluxo temporário. Nenhuma coleta, finalização de
+    dados reais, geração de apresentação ou execução científica foi realizada.

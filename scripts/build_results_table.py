@@ -4,9 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+from logging import Logger
 from pathlib import Path
 
 import pandas as pd
+
+from tcc_phishing.logging_utils import get_logger, setup_logging
+
+
+LOGGER: Logger = get_logger("scripts.build_results_table")
 
 
 COLUMNS = [
@@ -51,9 +57,27 @@ def main() -> None:
     table.to_csv(args.output, index=False)
     display = table.drop(columns=["report"]).copy()
     args.latex.write_text(display.to_latex(index=False, float_format="%.3f"), encoding="utf-8")
+    LOGGER.info("Tabela gerada: %s relatórios agregados.", len(table))
     print(f"Tabela CSV: {args.output}")
     print(f"Tabela LaTeX: {args.latex}")
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    LOGGER.info("Iniciando script build_results_table.")
+
+    error: BaseException
+    try:
+        main()
+    except KeyboardInterrupt:
+        LOGGER.warning("Script interrompido pelo usuário.")
+        raise
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Script encerrado por validação.")
+        raise
+    except Exception as error:
+        LOGGER.error("Falha no script (%s).", type(error).__name__)
+        raise
+    else:
+        LOGGER.info("Script build_results_table concluído.")

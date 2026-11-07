@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import logging
+import sys
+import traceback
+from logging import Logger
 from pathlib import Path
+from types import FrameType
 
 import pandas as pd
 
@@ -22,8 +25,12 @@ from .evaluation import (
 )
 from .features import extract_technical_features
 from .llm_model import DEFAULT_LLM_MODEL, evaluate_llm
+from .logging_utils import get_logger, setup_logging
 from .models import load_artifact, predict_frame, train_sklearn_model
 from .prepare import prepare_corpus
+
+
+LOGGER: Logger = get_logger(__name__)
 
 
 def _json(value) -> None:
@@ -276,19 +283,42 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = build_parser()
-    args = parser.parse_args(argv)
-    logging.basicConfig(
-        level=logging.DEBUG if args.verbose else logging.INFO,
-        format="%(levelname)s: %(message)s",
-    )
+    parser: argparse.ArgumentParser = build_parser()
+    args: argparse.Namespace = parser.parse_args(argv)
+    setup_logging(verbose=args.verbose)
+    LOGGER.info("Iniciando comando %s.", args.command)
+
+    error: BaseException
     try:
         args.func(args)
     except KeyboardInterrupt:
+        LOGGER.warning("Comando %s interrompido pelo usuário.", args.command)
         raise SystemExit(130)
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Comando %s encerrado por validação.", args.command)
+        raise
     except Exception as error:
-        logging.exception("Falha") if args.verbose else logging.error("%s", error)
+        # A mensagem original permanece no console. O arquivo recebe apenas o
+        # tipo da falha, pois exceções de terceiros podem conter dados privados.
+        LOGGER.error("Falha no comando %s (%s).", args.command, type(error).__name__)
+        if args.verbose:
+            # Tracebacks formatados podem reproduzir linhas de código com texto
+            # privado. Guardamos somente arquivo, linha e nome da função.
+            locations: list[str] = []
+            frame: FrameType
+            line_number: int
+            for frame, line_number in traceback.walk_tb(error.__traceback__):
+                locations.append(
+                    f"{Path(frame.f_code.co_filename).name}:{line_number} ({frame.f_code.co_name})"
+                )
+
+            LOGGER.debug("Local da falha: %s", " -> ".join(locations))
+
+        print(str(error), file=sys.stderr)
         raise SystemExit(1) from error
+
+    LOGGER.info("Comando %s concluído.", args.command)
 
 
 if __name__ == "__main__":

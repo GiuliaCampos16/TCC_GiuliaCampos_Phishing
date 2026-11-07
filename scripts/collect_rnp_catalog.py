@@ -22,7 +22,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from logging import Logger
 from pathlib import Path
+
+from tcc_phishing.logging_utils import get_logger, setup_logging
+
+
+LOGGER: Logger = get_logger("scripts.collect_rnp_catalog")
 
 
 BASE_URL = "https://catalogodefraudes.rnp.br"
@@ -229,6 +235,7 @@ def collect(target: int, output_dir: Path, delay: float, max_pages: int) -> dict
                     selected.append(row)
                 audit.append(row)
             except Exception as error:  # mantém trilha de falhas sem perder toda a coleta
+                LOGGER.warning("Falha na coleta de um registro (%s).", type(error).__name__)
                 audit.append({
                     **{field: "" for field in OUTPUT_FIELDS},
                     "record_id": f"rnp-{fraud_id}",
@@ -243,10 +250,9 @@ def collect(target: int, output_dir: Path, delay: float, max_pages: int) -> dict
                     "observacoes": f"{type(error).__name__}: {error}",
                 })
             if len(audit) % 10 == 0 or len(selected) >= target:
-                print(
-                    f"página={page_number} inspecionados={len(audit)} "
-                    f"incluídos={len(selected)}/{target}",
-                    flush=True,
+                LOGGER.info(
+                    "Página=%s inspecionados=%s incluídos=%s/%s.",
+                    page_number, len(audit), len(selected), target,
                 )
             if len(selected) >= target:
                 break
@@ -295,4 +301,21 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    LOGGER.info("Iniciando script collect_rnp_catalog.")
+
+    error: BaseException
+    try:
+        main()
+    except KeyboardInterrupt:
+        LOGGER.warning("Script interrompido pelo usuário.")
+        raise
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Script encerrado por validação.")
+        raise
+    except Exception as error:
+        LOGGER.error("Falha no script (%s).", type(error).__name__)
+        raise
+    else:
+        LOGGER.info("Script collect_rnp_catalog concluído.")

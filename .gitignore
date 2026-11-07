@@ -9,6 +9,7 @@ data/demo/
 # Modelos, relatórios gerados e caches
 artifacts/
 reports/generated/
+logs/
 .cache/
 __pycache__/
 *.py[cod]

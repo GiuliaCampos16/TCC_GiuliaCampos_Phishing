@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import logging
 import random
+from logging import Logger
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -18,10 +18,11 @@ from sklearn.neighbors import NearestNeighbors
 from .anonymize import anonymize_text, normalize_for_deduplication
 from .email_parser import ParsedEmail, iter_mbox, parse_eml
 from .features import extract_technical_features
+from .logging_utils import get_logger
 from .patterns import detect_patterns
 
 
-LOGGER = logging.getLogger(__name__)
+LOGGER: Logger = get_logger(__name__)
 DetectorFactory.seed = 42
 
 
@@ -76,7 +77,7 @@ def _iter_eml_directory(path: Path, source: dict[str, Any]) -> Iterator[dict[str
         try:
             yield _record_from_parsed(parse_eml(eml_path), source, eml_path.name)
         except Exception as error:
-            LOGGER.warning("Falha ao ler %s: %s", eml_path, error)
+            LOGGER.warning("Falha ao ler %s (%s).", eml_path, type(error).__name__)
 
 
 def _iter_mbox_file(path: Path, source: dict[str, Any]) -> Iterator[dict[str, Any]]:
@@ -84,7 +85,7 @@ def _iter_mbox_file(path: Path, source: dict[str, Any]) -> Iterator[dict[str, An
         for index, parsed in enumerate(iter_mbox(path)):
             yield _record_from_parsed(parsed, source, f"{path.name}#{index}")
     except Exception as error:
-        LOGGER.warning("Falha ao ler mbox %s: %s", path, error)
+        LOGGER.warning("Falha ao ler mbox %s (%s).", path, type(error).__name__)
 
 
 def _iter_text_file(path: Path, source: dict[str, Any]) -> Iterator[dict[str, Any]]:
@@ -146,7 +147,7 @@ def iter_source(source: dict[str, Any]) -> Iterator[dict[str, Any]]:
             try:
                 yield _record_from_parsed(parse_eml(candidate), source, candidate.name)
             except Exception as error:
-                LOGGER.warning("Falha ao ler %s: %s", candidate, error)
+                LOGGER.warning("Falha ao ler %s (%s).", candidate, type(error).__name__)
         elif suffix in {".mbox", ".txt"}:
             yield from _iter_text_file(candidate, source)
         elif suffix == ".csv":
@@ -220,6 +221,7 @@ def grouped_split(
 
 
 def prepare_corpus(config_path: str | Path, output: str | Path | None = None) -> pd.DataFrame:
+    LOGGER.info("Iniciando preparação do corpus.")
     config = load_config(config_path)
     seed = int(config.get("seed", 42))
     ratios = config["split"]
@@ -230,6 +232,7 @@ def prepare_corpus(config_path: str | Path, output: str | Path | None = None) ->
     if not records:
         raise RuntimeError("Nenhuma mensagem foi encontrada. Confira os caminhos em configs/default.yaml.")
 
+    LOGGER.info("Leitura concluída: %s registros antes dos filtros.", len(records))
     frame = pd.DataFrame(records)
     frame = frame[frame["text"].fillna("").str.len() >= 30].copy()
     language_results = frame["text"].map(lambda text: language_score(text, config.get("language", "pt")))
@@ -244,6 +247,7 @@ def prepare_corpus(config_path: str | Path, output: str | Path | None = None) ->
     frame["exact_hash"] = frame["dedup_text"].map(lambda value: hashlib.sha256(value.encode()).hexdigest())
     frame = frame.drop_duplicates(subset=["label", "exact_hash"], keep="first").reset_index(drop=True)
 
+    LOGGER.info("Após idioma e deduplicação exata: %s registros.", len(frame))
     main = frame[frame["source_role"] == "main"].copy()
     external = frame[frame["source_role"] == "external"].copy()
     if set(main["label"].astype(int).unique()) != {0, 1}:

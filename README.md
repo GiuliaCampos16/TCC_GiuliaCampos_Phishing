@@ -1,5 +1,9 @@
 # TCC — Detecção de phishing em e-mails em português
 
+Navegação: [TODO e evidências atuais](TODO.txt) · [Mapa de módulos e scripts](docs/AllModules.md) · [Convenções de código](docs/CONVENCOES.md).
+
+**Revisão de 07/11/2026:** os dados locais já incluem os 300 legítimos finalizados e um corpus com 597 mensagens. O TODO registra as diferenças em relação às instruções históricas de 02/10 abaixo; consulte-o antes de repetir etapas que sobrescrevem dados.
+
 Código experimental e texto inicial da monografia **Detecção de phishing em
 e-mails em português: uma comparação entre métodos clássicos e BERTimbau**.
 O protocolo principal compara Naive Bayes, Regressão Logística, SVM linear e

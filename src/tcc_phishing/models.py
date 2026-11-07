@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from logging import Logger
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,11 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import LinearSVC
+
+from .logging_utils import get_logger
+
+
+LOGGER: Logger = get_logger(__name__)
 
 
 TECHNICAL_COLUMNS = [
@@ -161,9 +167,11 @@ def train_sklearn_model(
     output_path: str | Path,
     seed: int = 42,
 ) -> dict[str, Any]:
+    LOGGER.info("Iniciando treinamento do modelo %s.", model_name)
     frame = _training_frame(data_path)
     if frame.empty or frame["label"].nunique() != 2:
         raise ValueError("Treinamento requer exemplos das duas classes em train/validation.")
+    LOGGER.info("Treinamento com %s mensagens de train/validation.", len(frame))
     y = frame["label"].astype(int).to_numpy()
     min_class = int(frame["label"].value_counts().min())
     if min_class < 2:
@@ -208,6 +216,7 @@ def train_sklearn_model(
     output.with_suffix(output.suffix + ".json").write_text(
         json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    LOGGER.info("Modelo %s salvo em %s.", model_name, output)
     return metadata
 
 
@@ -289,6 +298,7 @@ def _train_hybrid(
 
 
 def load_artifact(path: str | Path) -> dict[str, Any]:
+    LOGGER.debug("Carregando artefato do classificador.")
     artifact = joblib.load(path)
     if not isinstance(artifact, dict) or "kind" not in artifact:
         raise ValueError("Artefato de modelo inválido.")

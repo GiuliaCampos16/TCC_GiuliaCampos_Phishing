@@ -7,9 +7,15 @@ import re
 import shutil
 import subprocess
 import tempfile
+from logging import Logger
 from pathlib import Path
 
 from build_presentation import OUT, SLIDES, content, tex_escape
+
+from tcc_phishing.logging_utils import get_logger, setup_logging
+
+
+LOGGER: Logger = get_logger("scripts.build_speaker_notes")
 
 
 def main():
@@ -54,9 +60,27 @@ def main():
         raise RuntimeError("Conferir composição: " + str(temp))
     target = OUT / "FALAS_APRESENTACAO.pdf"
     shutil.copyfile(temp / "falas.pdf", target)
+    LOGGER.info("Roteiro de falas gerado: %s slides.", len(SLIDES))
     print(target)
     print("Fontes e log:", temp)
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    LOGGER.info("Iniciando script build_speaker_notes.")
+
+    error: BaseException
+    try:
+        main()
+    except KeyboardInterrupt:
+        LOGGER.warning("Script interrompido pelo usuário.")
+        raise
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Script encerrado por validação.")
+        raise
+    except Exception as error:
+        LOGGER.error("Falha no script (%s).", type(error).__name__)
+        raise
+    else:
+        LOGGER.info("Script build_speaker_notes concluído.")

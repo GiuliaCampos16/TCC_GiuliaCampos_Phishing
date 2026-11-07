@@ -8,11 +8,17 @@ from __future__ import annotations
 
 import inspect
 import json
+from logging import Logger
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
+
+from .logging_utils import get_logger
+
+
+LOGGER: Logger = get_logger(__name__)
 
 
 DEFAULT_BERT_MODEL = "neuralmind/bert-base-portuguese-cased"
@@ -54,6 +60,7 @@ def train_bert(
     gradient_accumulation_steps: int = 2,
     max_length: int = 512,
 ) -> dict:
+    LOGGER.info("Iniciando fine-tuning do BERTimbau.")
     modules = _imports()
     frame = pd.read_csv(data_path)
     train_frame = frame[frame["split"] == "train"][["text", "label"]].dropna().reset_index(drop=True)
@@ -135,10 +142,12 @@ def train_bert(
         "seed": seed,
     }
     (output / "tcc_model.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    LOGGER.info("BERTimbau salvo em %s.", output)
     return manifest
 
 
 def predict_bert_frame(model_directory: str | Path, frame: pd.DataFrame, batch_size: int = 16) -> pd.DataFrame:
+    LOGGER.info("Iniciando inferência BERTimbau: %s mensagens.", len(frame))
     modules = _imports()
     torch = modules["torch"]
     tokenizer = modules["AutoTokenizer"].from_pretrained(model_directory)
@@ -162,5 +171,6 @@ def predict_bert_frame(model_directory: str | Path, frame: pd.DataFrame, batch_s
     output = frame.copy()
     output["probability_phishing"] = probabilities
     output["prediction"] = (output["probability_phishing"] >= 0.5).astype(int)
+    LOGGER.info("Inferência BERTimbau concluída: %s mensagens.", len(output))
     return output
 

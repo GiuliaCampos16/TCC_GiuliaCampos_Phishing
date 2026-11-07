@@ -17,7 +17,13 @@ import shutil
 import urllib.error
 import urllib.request
 import zipfile
+from logging import Logger
 from pathlib import Path
+
+from tcc_phishing.logging_utils import get_logger, setup_logging
+
+
+LOGGER: Logger = get_logger("scripts.download_public_data")
 
 
 MONTHS = [
@@ -55,6 +61,7 @@ def fetch_phishing_pot(output: Path) -> None:
         with archive.open(member) as source, target.open("wb") as sink:
             shutil.copyfileobj(source, sink)
         count += 1
+    LOGGER.info("Download Phishing Pot concluído: %s arquivos EML.", count)
     print(f"Phishing Pot: {count} arquivos .eml em {destination}")
 
 
@@ -62,6 +69,7 @@ def _fetch_monthly(url: str, target: Path) -> bool:
     try:
         compressed = download(url)
     except urllib.error.HTTPError as error:
+        LOGGER.warning("Falha HTTP ao baixar arquivo mensal (status %s).", error.code)
         if error.code == 404:
             return False
         raise
@@ -79,7 +87,8 @@ def fetch_ubuntu(output: Path, years: list[int]) -> None:
             target = safe_target(destination, f"ubuntu-br-{year}-{month}.mbox")
             if _fetch_monthly(url, target):
                 count += 1
-                print(f"baixado: {url}")
+                LOGGER.info("Arquivo público baixado: %s", url)
+    LOGGER.info("Download Ubuntu-BR concluído: %s arquivos mensais.", count)
     print(f"Ubuntu-BR: {count} arquivos mensais em {destination}")
 
 
@@ -92,7 +101,8 @@ def fetch_debian(output: Path, years: list[int]) -> None:
             target = safe_target(destination, f"debian-pt-{year}-{month:02d}.mbox")
             if _fetch_monthly(url, target):
                 count += 1
-                print(f"baixado: {url}")
+                LOGGER.info("Arquivo público baixado: %s", url)
+    LOGGER.info("Download Debian concluído: %s arquivos mensais.", count)
     print(f"Debian em português: {count} arquivos mensais em {destination}")
 
 
@@ -112,4 +122,21 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    LOGGER.info("Iniciando script download_public_data.")
+
+    error: BaseException
+    try:
+        main()
+    except KeyboardInterrupt:
+        LOGGER.warning("Script interrompido pelo usuário.")
+        raise
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Script encerrado por validação.")
+        raise
+    except Exception as error:
+        LOGGER.error("Falha no script (%s).", type(error).__name__)
+        raise
+    else:
+        LOGGER.info("Script download_public_data concluído.")

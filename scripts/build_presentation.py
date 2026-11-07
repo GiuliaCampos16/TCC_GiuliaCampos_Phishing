@@ -12,12 +12,18 @@ import re
 import shutil
 import subprocess
 import tempfile
+from logging import Logger
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from PIL import Image, ImageFont, ImageOps
+
+from tcc_phishing.logging_utils import get_logger, setup_logging
+
+
+LOGGER: Logger = get_logger("scripts.build_presentation")
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -432,6 +438,8 @@ def make_pdf(path):
             raise RuntimeError(f"XeLaTeX: {temp}\n{result.stdout[-6000:]}")
     shutil.copyfile(temp/"slides.pdf",path)
     print(f"Fontes temporárias e log do PDF: {temp}")
+    if "Overfull" in result.stdout or "Missing character" in result.stdout:
+        LOGGER.warning("XeLaTeX reportou avisos de composição; confira o log nativo.")
     print("Avisos de composição:", '\n'.join(t for t in result.stdout.splitlines() if "Overfull" in t or "Missing character" in t) or "nenhum")
     # A prévia facilita conferir o conjunto sem abrir os 12 slides individualmente.
     subprocess.run(["pdftoppm", "-scale-to", "1100", "-png", str(path),
@@ -455,8 +463,26 @@ def main():
     make_pptx(OUT/f"{STEM}.pptx")
     make_pdf(OUT/f"{STEM}.pdf")
     assert before == {p:hashlib.sha256(p.read_bytes()).hexdigest() for p in protected}
+    LOGGER.info("Apresentação gerada: %s slides.", len(SLIDES))
     print("12 slides gerados; anteprojeto e roteiros preservados.")
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    LOGGER.info("Iniciando script build_presentation.")
+
+    error: BaseException
+    try:
+        main()
+    except KeyboardInterrupt:
+        LOGGER.warning("Script interrompido pelo usuário.")
+        raise
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Script encerrado por validação.")
+        raise
+    except Exception as error:
+        LOGGER.error("Falha no script (%s).", type(error).__name__)
+        raise
+    else:
+        LOGGER.info("Script build_presentation concluído.")

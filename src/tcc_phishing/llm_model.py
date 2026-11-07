@@ -4,10 +4,16 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from logging import Logger
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+
+from .logging_utils import get_logger
+
+
+LOGGER: Logger = get_logger(__name__)
 
 
 DEFAULT_LLM_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
@@ -194,6 +200,7 @@ def evaluate_llm(
     limit: int | None = None,
     seed: int = 42,
 ) -> pd.DataFrame:
+    LOGGER.info("Iniciando avaliação exploratória de LLM no split %s.", split)
     frame = pd.read_csv(data_path)
     examples = select_few_shot_examples(frame, seed=seed) if few_shot else []
     evaluation = frame[frame["split"] == split].copy()
@@ -210,6 +217,7 @@ def evaluate_llm(
             probability = confidence if prediction == 1 else 1.0 - confidence
             error = ""
         except Exception as exception:
+            LOGGER.warning("Falha de classificação LLM (%s).", type(exception).__name__)
             parsed, raw, prediction, probability = {}, "", -1, float("nan")
             error = str(exception)
         rows.append(
@@ -229,4 +237,5 @@ def evaluate_llm(
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(output, index=False)
+    LOGGER.info("Avaliação LLM concluída: %s mensagens; saída em %s.", len(result), output)
     return result

@@ -9,7 +9,13 @@ from __future__ import annotations
 
 import argparse
 from email.message import EmailMessage
+from logging import Logger
 from pathlib import Path
+
+from tcc_phishing.logging_utils import get_logger, setup_logging
+
+
+LOGGER: Logger = get_logger("scripts.create_demo_data")
 
 
 LEGITIMATE = [
@@ -81,9 +87,27 @@ def main() -> None:
         destination.mkdir(parents=True, exist_ok=True)
         for index, (subject, body) in enumerate(examples, start=1):
             write_eml(destination / f"message-{index:02d}.eml", subject, body, index, phishing)
+    LOGGER.info("Geradas %s mensagens sintéticas.", len(LEGITIMATE) + len(PHISHING))
     print(f"Criadas {len(LEGITIMATE) + len(PHISHING)} mensagens sintéticas em {args.output}")
     print("Uso exclusivo para demonstração; não incluir nos resultados do TCC.")
 
 
 if __name__ == "__main__":
-    main()
+    setup_logging()
+    LOGGER.info("Iniciando script create_demo_data.")
+
+    error: BaseException
+    try:
+        main()
+    except KeyboardInterrupt:
+        LOGGER.warning("Script interrompido pelo usuário.")
+        raise
+    except SystemExit as error:
+        if error.code:
+            LOGGER.error("Script encerrado por validação.")
+        raise
+    except Exception as error:
+        LOGGER.error("Falha no script (%s).", type(error).__name__)
+        raise
+    else:
+        LOGGER.info("Script create_demo_data concluído.")
