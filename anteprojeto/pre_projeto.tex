@@ -18,7 +18,7 @@
 \usepackage{capa}
 
 \hypersetup{
-  pdftitle={Anteprojeto — Detecção de phishing em e-mails em português},
+  pdftitle={Detecção de phishing em e-mails em português: uma avaliação de modelos de linguagem},
   pdfauthor={Giulia Campos de Souza},
   pdfsubject={Anteprojeto de Graduação},
   colorlinks=true,
@@ -32,12 +32,12 @@
 
 %%%%%%%%%%%%%%%%%%%% Dados gerais %%%%%%%%%%%%%%%%%%%%%%
 \titulo{Anteprojeto de Graduação\\[0.7cm]
-Detecção de phishing em e-mails em português: uma comparação entre métodos
-clássicos e BERTimbau}
+Detecção de phishing em e-mails em português: uma avaliação de modelos de
+linguagem}
 \autor{Giulia Campos de Souza}
 \local{Rio de Janeiro}
 \data{Outubro/2026}
-\orientador{Prof. Tiago Medeiros Carvalho (DESC--UERJ)}
+\orientador{Prof. Thiago Medeiros Carvalho (DESC--UERJ)}
 \areaconcentracao{Inteligência Artificial e Segurança da Informação}
 \linhapesquisa{Processamento de Linguagem Natural aplicado à Cibersegurança}
 \tema{Detecção automática de phishing em e-mails em português}
@@ -67,7 +67,7 @@ A identificação automática desse tipo de mensagem não pode depender apenas d
 palavras como ``urgente'' ou ``bloqueio''. Uma solicitação urgente para entrega
 de um trabalho, por exemplo, pode ser legítima. Em contrapartida, uma mensagem de
 tom neutro pode direcionar o usuário a um formulário fraudulento. Por isso, é
-relevante comparar representações baseadas em palavras com um modelo capaz de
+relevante comparar representações baseadas em palavras com modelos capazes de
 considerar o contexto em que elas aparecem.
 
 No contexto brasileiro, \citeonline{scaravelli2019} apresentaram a base
@@ -78,18 +78,20 @@ relevantes com Multinomial Naive Bayes. O estudo constitui uma referência
 importante para o idioma, mas é anterior à disseminação de modelos contextuais
 pré-treinados para o português, como o BERTimbau \cite{souza2020bertimbau}.
 
-Este anteprojeto propõe atualizar essa linha de investigação por meio de um
-protocolo que reproduza aproximadamente a abordagem de 2019, atualize o corpus e
-compare os classificadores clássicos com um \textit{transformer} em português. A
-pergunta principal é: \textit{o BERTimbau reduz a quantidade de e-mails de
-phishing classificados como legítimos quando comparado aos métodos clássicos?}
+Este anteprojeto investiga técnicas de detecção de phishing em e-mails em
+português, comparando métodos tradicionais de classificação de texto com
+modelos de linguagem. O estudo PHISHING-PT, de \citeonline{scaravelli2019},
+será uma das referências para discutir os métodos e os resultados. A pergunta
+principal é: \textit{em que condições modelos de linguagem leves conseguem
+identificar e-mails de phishing em português, em comparação com métodos
+tradicionais de classificação de texto?}
 
 Também serão investigadas a capacidade de generalização para fontes diferentes e
-os padrões linguísticos mais frequentes nos erros. O escopo principal ficará
-restrito à classificação do texto do e-mail e à identificação das ações
-solicitadas nas mensagens. A comparação com modelos generativos de linguagem,
-o uso de agentes, a análise de páginas externas ou JavaScript e a integração
-direta com provedores de e-mail ficam para trabalhos futuros.
+os padrões linguísticos mais frequentes nos erros. O estudo será concentrado
+no texto dos e-mails. A avaliação considerará métodos tradicionais de
+classificação de texto e modelos de linguagem leves, incluindo modelos
+generativos. A identificação das ações solicitadas nas mensagens complementará
+a análise dos resultados.
 
 \section{Justificativa e objetivos}
 
@@ -117,21 +119,22 @@ medida F1 da classe phishing, sem analisar a acurácia isoladamente.
 
 \subsection{Objetivo geral e objetivos específicos}
 
-O objetivo geral é desenvolver e avaliar um processo reproduzível para detecção
-de phishing em e-mails em português, comparando classificadores textuais
-clássicos com o BERTimbau.
+O objetivo geral é desenvolver e avaliar técnicas de detecção de phishing em
+e-mails em português utilizando modelos de Processamento de Linguagem Natural.
 
 Os objetivos específicos são:
 
 \begin{enumerate}[label=\alph*)]
-  \item concluir a auditoria e documentar o corpus binário já preparado com
-  mensagens legítimas e de phishing provenientes de fonte pública e de coleção
-  privada autorizada;
+  \item concluir a revisão e documentar a base de e-mails já preparada,
+  organizada em duas classes --- mensagens legítimas e mensagens de phishing
+  --- e composta por exemplos de fonte pública e de coleção privada autorizada;
   \item verificar a anonimização, o filtro de idioma e o agrupamento de
   duplicatas e campanhas antes da divisão em treinamento, validação e teste;
-  \item implementar uma linha de base com TF--IDF e Multinomial Naive Bayes;
-  \item comparar a linha de base com Regressão Logística e SVM linear;
-  \item ajustar e avaliar o BERTimbau na mesma divisão de dados;
+  \item avaliar métodos tradicionais de classificação de texto, utilizando
+  TF--IDF com Multinomial Naive Bayes, Regressão Logística e SVM linear;
+  \item avaliar modelos de linguagem na detecção de phishing em português,
+  incluindo BERTimbau e LLMs generativas leves com pesos abertos, utilizando o
+  mesmo conjunto de teste para comparar os resultados;
   \item avaliar generalização em fontes externas e em um cenário de menor
   prevalência de phishing;
   \item analisar falsos negativos, falsos positivos, recursos persuasivos e
@@ -177,9 +180,7 @@ phishing, intervalos de confiança, teste externo e análise individual dos erro
 A pesquisa irá comparar diferentes programas na mesma tarefa: ler o texto de
 uma mensagem e indicar se ela é legítima (classe 0) ou uma tentativa de phishing
 (classe 1). Como conhecemos a classe atribuída a cada exemplo do corpus, será
-possível contar acertos e erros de cada programa. O resultado não está
-predeterminado: se o BERTimbau não superar os métodos clássicos, isso também
-será discutido como resultado do trabalho.
+possível contar acertos e erros de cada programa.
 
 \subsection{Construção do corpus e estágio atual}
 
@@ -219,8 +220,7 @@ quase iguais às mensagens usadas no treinamento, o que poderia dar uma
 impressão exagerada de seu desempenho.
 
 A divisão de 70\% para treinamento, 15\% para validação e 15\% para teste é
-uma escolha metodológica deste projeto, não uma proporção retirada do artigo
-de 2019 ou uma medida da frequência real de golpes. A parte de treinamento
+uma escolha metodológica deste projeto. A parte de treinamento
 serve para o programa aprender; a validação ajuda a decidir configurações; o
 teste é reservado para a avaliação final. No corpus atual, isso resultou em
 417 mensagens de treinamento, 90 de validação e 90 de teste. Os percentuais
@@ -238,27 +238,37 @@ separadamente, pois representam origens e períodos diferentes.
 
 \subsection{Modelos}
 
-O trabalho não pretende criar um algoritmo novo. O artigo PHISHING-PT, de
-\citeonline{scaravelli2019}, avaliou seis classificadores de texto, entre
-eles Multinomial Naive Bayes, Regressão Logística e SVM.
-Esses três foram escolhidos para a comparação principal porque permitem
-retomar parte do estudo anterior sem repetir todos os seus experimentos.
-O quarto modelo, BERTimbau, foi apresentado posteriormente por
-\citeonline{souza2020bertimbau} e não constava do artigo de 2019.
+A avaliação terá como ponto de partida Naive Bayes, Regressão Logística, SVM
+e BERTimbau. Também serão consideradas LLMs generativas leves com pesos
+abertos, capazes de receber o texto de uma mensagem e produzir sua
+classificação. LLM é a sigla em inglês para modelo de linguagem de grande
+porte. Neste trabalho, o interesse está nas versões que possam ser executadas
+com os recursos disponíveis. A seleção dos modelos adicionais levará em conta
+sua adequação ao português e a memória e a capacidade de processamento
+necessárias para executá-los. Esses critérios serão definidos antes dos
+experimentos.
 
-Durante o treinamento, os modelos recebem exemplos de e-mails acompanhados
-da indicação de quais são legítimos e quais são golpes. Eles usam esses
-exemplos para aprender a classificar outras mensagens. Na avaliação final,
-recebem os textos do conjunto de teste sem a resposta correta; suas previsões
-são então comparadas às respostas reservadas para esse teste.
+Os três métodos tradicionais já foram avaliados no PHISHING-PT
+\cite{scaravelli2019} e servirão como referências de comparação. O BERTimbau,
+apresentado por \citeonline{souza2020bertimbau}, permite investigar o uso do
+contexto das palavras na classificação de textos em português.
+
+Para treinar os métodos tradicionais e ajustar o BERTimbau, serão usados
+exemplos de e-mails acompanhados da indicação de quais são legítimos e quais
+são golpes. Esses exemplos permitem aprender a classificar outras mensagens.
+Já uma LLM generativa pode receber uma instrução para analisar o e-mail e
+responder com sua classificação. Nesse caso, pedir uma resposta ao modelo é
+uma forma de utilizá-lo, diferente de ajustar seus parâmetros com os e-mails
+do estudo. Na avaliação final, todos receberão os textos do conjunto de teste
+sem a resposta correta; suas previsões serão comparadas às respostas
+reservadas para esse teste.
 
 Para os três métodos clássicos, é preciso transformar o texto em números.
 Neste trabalho será usado TF--IDF: cada mensagem vira uma lista de pesos
 associados às palavras, com menor destaque para termos comuns em quase todos
-os e-mails. O PHISHING-PT usou uma representação do tipo \textit{bag-of-words},
-baseada na ocorrência ou frequência das palavras. Portanto, nossa comparação
-retoma os algoritmos do artigo, mas não reproduz exatamente a preparação dos
-textos feita em 2019. O papel de cada modelo será o seguinte:
+os e-mails. Essa representação será utilizada para comparar os três métodos
+tradicionais sob as mesmas condições. O papel das abordagens previstas será
+o seguinte:
 
 \begin{itemize}
   \item \textbf{Multinomial Naive Bayes:} observa quais palavras aparecem com
@@ -279,7 +289,12 @@ textos feita em 2019. O papel de cada modelo será o seguinte:
   acima, representa uma palavra considerando as demais palavras da mensagem.
   Ele será ajustado com os e-mails do estudo para responder apenas
   ``phishing'' ou ``legítimo''. Sua inclusão permitirá verificar se essa
-  leitura contextual traz alguma vantagem; não se presume que será melhor.
+  leitura contextual auxilia a identificação dos golpes.
+  \item \textbf{LLMs generativas leves:} produzem texto em resposta a uma
+  instrução. Nesta avaliação, receberão o texto de um e-mail e uma orientação
+  para indicar se a mensagem é legítima ou uma tentativa de phishing. Os
+  modelos específicos serão selecionados conforme sua adequação ao português
+  e os recursos necessários para utilizá-los.
 \end{itemize}
 
 Os programas para treinar os modelos e fazer uma demonstração local já foram
@@ -288,12 +303,6 @@ do estudo ainda serão realizados. Antes de comparar os resultados, será
 definido um procedimento de treinamento e validação adequado para todos os
 modelos. A avaliação final usará o mesmo conjunto de teste, mantido separado
 até essa etapa.
-
-Uma comparação com LLMs generativas, capazes de produzir uma resposta em texto,
-fica para trabalhos futuros. Esse uso seria diferente do BERTimbau empregado
-aqui apenas para escolher entre duas classes. Também não fazem parte desta
-etapa o uso de agentes autônomos nem a inspeção das páginas indicadas pelos
-links dos e-mails.
 
 \subsection{Avaliação e análise de erros}
 
@@ -308,7 +317,7 @@ classe phishing, não um resultado bom.
 O \textit{recall} mostra quantos dos golpes presentes no teste foram
 identificados. Se o teste tiver dez golpes e o programa reconhecer oito, o
 recall será de 80\%; os outros dois passaram despercebidos. Já a
-\textit{precisão} mostra quantos alertas emitidos eram golpes de verdade. Se
+precisão mostra quantos alertas emitidos eram golpes de verdade. Se
 o programa emitir dez alertas e oito estiverem corretos, a precisão também
 será de 80\%; os dois restantes serão alarmes falsos. A medida F1 combina
 recall e precisão, pois é importante detectar golpes sem acusar
@@ -317,8 +326,9 @@ indevidamente muitos e-mails legítimos.
 Outras medidas ajudarão a conferir se um bom resultado em phishing não
 esconde um resultado ruim nos e-mails legítimos. A macro-F1 dá o mesmo peso
 à F1 de cada classe; a acurácia balanceada faz isso com os percentuais de
-acerto. A precisão média (AP) mostra como os alertas mudam quando se exige
-mais ou menos certeza do programa. Também será informado o percentual total
+acerto. A precisão média (do inglês \textit{Average Precision}, AP) mostra
+como os alertas mudam quando se exige mais ou menos certeza do programa.
+Também será informado o percentual total
 de acertos, mas ele não será usado sozinho: um programa que chama tudo de
 legítimo pode acertar muito e, ainda assim, deixar passar todos os golpes.
 O artigo de 2019 já usou precisão, recall, acurácia e F1. Aqui essas medidas
@@ -355,16 +365,19 @@ ações solicitadas nos golpes.
 
 O trabalho seguirá as etapas abaixo. A coleta e os programas iniciais já
 foram feitos; as próximas etapas incluem conferir a base, treinar os modelos
-com as mensagens reais e escrever os resultados. Os resultados mencionados
-neste documento ainda não são desempenho dos modelos.
+e avaliar suas respostas com as mensagens reais, além de escrever os resultados.
+O levantamento dos trabalhos relacionados incluirá estudos recentes de
+detecção de phishing com modelos de linguagem, ampliando a revisão
+bibliográfica ao longo do trabalho. Os resultados mencionados neste documento
+ainda não são desempenho dos modelos.
 
 \begin{enumerate}[itemsep=0.25em]
-  \item \label{et:anteprojeto} revisar e apresentar o anteprojeto em outubro de 2026;
-  \item \label{et:revisao} estudar os trabalhos relacionados e confirmar as regras de apresentação do TCC;
+  \item \label{et:anteprojeto} Apresentação do pré projeto dia 23 de outubro de 2026;
+  \item \label{et:revisao} levantar o estado da arte e os trabalhos relacionados à identificação automática de phishing em e-mails, incluindo técnicas tradicionais e modelos de linguagem;
   \item \label{et:dados} conferir a qualidade das mensagens e verificar as condições de uso das fontes externas;
   \item \label{et:preparo} testar novamente os programas que leem os e-mails, ocultam dados pessoais, identificam o idioma e removem repetições;
   \item \label{et:classicos} examinar a base e treinar e avaliar os três métodos clássicos;
-  \item \label{et:bert} treinar e avaliar o BERTimbau com as mesmas regras de comparação;
+  \item \label{et:bert} ajustar e avaliar o BERTimbau e avaliar LLMs generativas leves, utilizando o mesmo conjunto de teste;
   \item \label{et:externo} testar em mensagens de outras fontes e estudar em quais casos os modelos erram;
   \item \label{et:prototipo} testar a demonstração local e revisar manualmente os padrões de escrita dos golpes;
   \item \label{et:escrita} escrever e revisar a monografia ao longo do projeto; e
@@ -373,24 +386,24 @@ neste documento ainda não são desempenho dos modelos.
 
 \subsection{Cronograma}
 
-A Tabela~\ref{tab:cronograma} apresenta o planejamento de outubro de 2026 a
+A Tabela~\ref{tab:cronograma} apresenta o planejamento provisório de outubro de 2026 a
 abril de 2027. A apresentação do anteprojeto está prevista para 23 de outubro
 de 2026, com envio dos slides à direção até 18 de outubro. A entrega do TCC
-está prevista para março ou abril de 2027, conforme definição do calendário
-oficial da disciplina e revisão com o orientador.
+seguirá o prazo estabelecido para o período letivo 2026/2, após confirmação do
+calendário oficial da disciplina.
 
 \begin{table}[htbp]
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{|p{6.4cm}|*{4}{>{\centering\arraybackslash}p{1.9cm}|}}
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{6.4cm}|*{4}{>{\centering\arraybackslash}p{1.9cm}|}}
     \hline
     \textbf{Etapas} & \textbf{OUT/26} & \textbf{NOV--DEZ/26} & \textbf{JAN--FEV/27} & \textbf{MAR--ABR/27} \\
     \hline
-    \ref{et:anteprojeto} Anteprojeto e apresentação
+    \ref{et:anteprojeto} Apresentação do pré projeto (23/10/2026)
       & \cellcolor{gray!50} & & & \\
     \hline
-    \ref{et:revisao} Revisão bibliográfica e normas
+    \ref{et:revisao} Estado da arte e trabalhos relacionados
       & \cellcolor{gray!50} & \cellcolor{gray!50} & & \\
     \hline
     \ref{et:dados} Conferência dos dados e fontes externas
@@ -402,7 +415,7 @@ oficial da disciplina e revisão com o orientador.
     \ref{et:classicos} Primeiros testes e modelos clássicos
       & & \cellcolor{gray!50} & \cellcolor{gray!50} & \\
     \hline
-    \ref{et:bert} Ajuste e avaliação do BERTimbau
+    \ref{et:bert} Avaliação de BERTimbau e LLMs leves
       & & & \cellcolor{gray!50} & \\
     \hline
     \ref{et:externo} Testes externos e análise de erros
@@ -422,31 +435,33 @@ oficial da disciplina e revisão com o orientador.
   \label{tab:cronograma}
 \end{table}
 
+\clearpage
 \section{Conclusão}
 
-O objetivo geral deste TCC é investigar como identificar e-mails de phishing
-em português a partir do texto das mensagens. Em particular, queremos saber
-se o BERTimbau, que considera o contexto das palavras, oferece alguma vantagem
-sobre métodos clássicos já usados no estudo PHISHING-PT. A comparação não
-buscará apenas o maior número de acertos: também importam os golpes que
+O objetivo geral deste TCC é desenvolver e avaliar técnicas de detecção de
+phishing em e-mails em português utilizando modelos de Processamento de
+Linguagem Natural. A investigação buscará entender em que condições modelos
+de linguagem leves podem identificar essas mensagens, em comparação com
+métodos tradicionais. Além dos acertos, serão considerados os golpes que
 passam despercebidos e os e-mails legítimos que recebem alertas indevidos.
 
 Para responder a essa pergunta, partiremos do conjunto de mensagens já
-preparado. Treinaremos Naive Bayes, Regressão Logística, SVM e BERTimbau,
-reservando as mesmas mensagens de teste para a avaliação final. Depois,
+preparado. Serão avaliados Naive Bayes, Regressão Logística, SVM, BERTimbau
+e LLMs generativas leves com pesos abertos, reservando as mesmas mensagens de
+teste para a avaliação final. Depois,
 examinaremos os erros e verificaremos, com mensagens de outras fontes, até
 que ponto os resultados se mantêm fora da base principal. Assim, poderemos
 entender não só qual modelo teve melhor desempenho, mas também quais tipos de
 mensagem cada um encontra mais dificuldade para classificar.
 
-Ao final, esperamos apresentar uma comparação clara, com as limitações da
-base e do método registradas. Se o BERTimbau reduzir os golpes não detectados,
-o estudo mostrará em que condições isso ocorreu; se não reduzir, também será
-importante saber quando os métodos clássicos continuam competitivos. O foco
-deste TCC ficará na análise do texto dos e-mails. A comparação com LLMs
-generativas, a inspeção de sites indicados por links e o uso de agentes
-autônomos poderão ser investigados em trabalhos futuros.
+Ao final, espera-se compreender em quais tipos de mensagem os métodos
+tradicionais e os modelos de linguagem leves conseguem identificar golpes
+e em quais situações produzem erros. A comparação considerará os golpes que
+passam despercebidos, os alertas indevidos e as limitações da base utilizada.
+Esses resultados ajudarão a avaliar o uso dessas técnicas na identificação
+de phishing em português.
 
+\clearpage
 \bibliographystyle{abntex2-alf}
 \bibliography{bibliografia}
 
