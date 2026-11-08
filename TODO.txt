@@ -8,8 +8,24 @@ confrontados com código, contagens dos CSVs e artefatos locais. Existência de 
 arquivo comprova sua presença, não a validade científica nem a revisão humana.
 Dados privados foram conferidos por contagens, sem transcrever mensagens aqui.
 Documentação navegável: docs/AllModules.md. Regras: docs/CONVENCOES.md.
+Primeira execução e leitura dos resultados: docs/execução/README.md.
 
 CONCLUÍDO — SOFTWARE E INFRAESTRUTURA
+
+[x] Guias de execução em docs/execução/: índice e dez capítulos em português,
+    com PowerShell, ambiente virtual, corpus atual, NB/logreg/SVM, resultados,
+    McNemar/tabelas/revisão, predição/Streamlit, BERT local/Colab, técnico/híbrido,
+    Qwen Transformers/GGUF, recriação dos dados, demo e diagnóstico por logs.
+    Rodada execucao-01 com destinos distintos para modelos e relatórios; novos
+    CSVs processados diretamente em data/processed/ e configurações copiadas.
+    Evidências: links no README/AllModules, comandos conferidos nos parsers,
+    sintaxe Python/PowerShell e links relativos verificados, UTF-8 preservado.
+    Verificação: 35 comandos CLI, 9 chamadas de scripts, 8 exemplos Python,
+    63 blocos PowerShell e 400 links relativos sem erros. Ajuda dos 9 subcomandos
+    e 6 scripts consultada sem handlers; 28 arquivos protegidos com hashes iguais.
+    Limites: entrega documental, sem coleta, treinamento real ou substituição
+    dos dados/modelos existentes. Execução técnica preliminar não equivale a
+    resultados científicos definitivos; auditorias e experimentos seguem abaixo.
 
 [x] Estrutura Python instalável e CLI tcc-phishing/python -m tcc_phishing.
     Evidência: pyproject.toml; cli.py; __main__.py.

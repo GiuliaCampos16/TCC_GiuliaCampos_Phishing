@@ -2,6 +2,8 @@
 
 [Resumo da refatoração e verificações](REFATORACAO.md)
 
+[Guias de execução para começar no projeto](execução/README.md): sequência de 11 páginas com instalação, corpus atual, treino/avaliação, leitura dos resultados, predição, modelos opcionais, recriação dos dados e diagnóstico de falhas. Os comandos usam a rodada `execucao-01` e separam resultados principais, exploratórios, externos e de demonstração.
+
 Inventário de código, scripts, testes e configurações em 07/11/2026. Cada arquivo tem uma página própria com workflow, funções, dependências e limites. A documentação descreve o comportamento atual; recursos implementados podem ainda não ter sido executados cientificamente.
 
 [TODO e evidências atuais](../TODO.txt) · [Convenções de código](CONVENCOES.md) · [README](../README.md) · [Guia de estudo](../GUIA_DE_ESTUDO.md) · [Status histórico](../STATUS_DO_PLANO.md)

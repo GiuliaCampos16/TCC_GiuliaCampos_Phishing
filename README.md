@@ -2,6 +2,8 @@
 
 Navegação: [TODO e evidências atuais](TODO.txt) · [Mapa de módulos e scripts](docs/AllModules.md) · [Convenções de código](docs/CONVENCOES.md).
 
+Para executar o projeto pela primeira vez, comece pelos [guias de execução](docs/execução/README.md): ambiente, corpus atual, modelos na CPU, resultados, interface e caminhos opcionais de BERTimbau, Qwen e recriação dos dados.
+
 **Revisão de 07/11/2026:** os dados locais já incluem os 300 legítimos finalizados e um corpus com 597 mensagens. O TODO registra as diferenças em relação às instruções históricas de 02/10 abaixo; consulte-o antes de repetir etapas que sobrescrevem dados.
 
 Código experimental e texto inicial da monografia **Detecção de phishing em

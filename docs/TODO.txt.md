@@ -12,6 +12,8 @@ Ler a legenda, os itens concluídos e as evidências; consultar pendências/deci
 
 Entradas documentais: GUIA_DE_ESTUDO.md, STATUS_DO_PLANO.md e inspeção do workspace. Saída: checklist textual manual, sem execução automática.
 
+A entrega dos [guias de execução](execução/README.md) também está registrada no TODO, com verificações documentais próprias. Os comandos dos guias são instruções para o usuário; sua publicação não comprova treinamento científico ou nova coleta.
+
 ## Dependências e integração
 
 Relaciona os arquivos do código, dados privados por caminho/contagem, documentação e materiais acadêmicos. Não depende de pacote externo.
