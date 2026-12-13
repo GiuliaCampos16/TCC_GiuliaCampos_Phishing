@@ -88,11 +88,16 @@ Se quiser verificar também o código:
 
 ```powershell
 & $Python -m pip install -e ".[dev]"
-& $Python -m pytest
+$IdentificadorTeste = [guid]::NewGuid().ToString("N")
+$PastaTeste = Join-Path ".cache" "pytest-$IdentificadorTeste"
+New-Item -ItemType Directory -Force -Path ".cache" | Out-Null
+& $Python -m pytest --basetemp $PastaTeste -p no:cacheprovider
 & $Python -m mypy
 ```
 
 A suíte inclui testes simulados de BERT/LLM: aprovação não significa treino real desses modelos. O teste acadêmico é opcional quando Pillow/Arial não estiverem disponíveis.
+
+O comando acima usa uma pasta temporária nova por execução e desabilita o cache de resultados do pytest. Isso evita reutilizar diretórios criados por outra conta, como o usuário do sandbox, com permissões restritas no Windows. Os testes continuam habilitados; somente o cache é desativado. Para entender o erro `WinError 5` em `pytest-of-giuli` e o aviso em `.pytest_cache`, consulte o [diagnóstico de permissões](10-logs-e-problemas.md#pytest-e-permissões-dos-diretórios-temporários).
 
 ## 5. Preparar os próximos capítulos
 

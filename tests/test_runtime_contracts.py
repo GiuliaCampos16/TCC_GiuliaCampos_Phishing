@@ -22,7 +22,7 @@ import pandas as pd
 import pytest
 
 from scripts import collect_rnp_catalog, download_public_data
-from tcc_phishing import bert_model, llm_model
+from tcc_phishing import bert_model, llm_model, models
 from tcc_phishing.inference import prepare_prediction_row
 from tcc_phishing.email_parser import ParsedEmail
 from tcc_phishing.logging_utils import (
@@ -33,6 +33,85 @@ from tcc_phishing.logging_utils import (
 )
 
 from .test_logging import isolated_project_logger
+
+STREAMLIT_APP: Path = Path(__file__).resolve().parents[1] / "streamlit_app.py"
+
+
+def test_streamlit_lists_runs_and_loads_only_the_selected_model(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("streamlit", reason="O teste da interface usa o extra app.")
+    from streamlit.testing.v1 import AppTest
+
+    models_dir: Path = tmp_path / "modelos locais"
+    first_label: str = "execucao-01/principal/nb.joblib"
+    second_label: str = "execucao-02/exploratorios/nb.joblib"
+    first_model: Path = models_dir / first_label
+    second_model: Path = models_dir / second_label
+    first_model.parent.mkdir(parents=True)
+    second_model.parent.mkdir(parents=True)
+    first_model.touch()
+    second_model.touch()
+    first_model.with_suffix(".joblib.json").touch()
+    (models_dir / "pasta.joblib").mkdir()
+
+    # Simula artefato inválido com uma exceção que não deve aparecer na interface.
+    private_value: str = "CONTEUDO_PRIVADO_SIMULADO"
+    load_model: Mock = Mock(side_effect=ValueError(private_value))
+    monkeypatch.setattr(models, "load_artifact", load_model)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", [str(STREAMLIT_APP), "--models-dir", str(models_dir)])
+
+    app: AppTest = AppTest.from_file(STREAMLIT_APP, default_timeout=10).run()
+    assert not app.exception
+    assert app.sidebar.selectbox[0].options == [first_label, second_label]
+    assert app.sidebar.selectbox[0].value is None
+    assert app.button[0].disabled
+
+    app.sidebar.selectbox[0].select(first_label).run()
+    app.sidebar.selectbox[0].select(second_label).run()
+    app.radio[0].set_value("Texto").run()
+    load_model.assert_not_called()
+    assert app.button[0].disabled
+
+    app.text_area[0].set_value("Mensagem sintética para avaliação da interface.").run()
+    assert not app.button[0].disabled
+    app.button[0].click().run()
+    load_model.assert_called_once_with(second_model.resolve())
+    assert not app.exception
+    assert not app.metric
+    assert "Não foi possível usar este modelo" in app.error[0].value
+    assert private_value not in app.error[0].value
+    log_path: Path = tmp_path / "logs" / "tcc_phishing.log"
+    log_contents: str = log_path.read_text(encoding="utf-8")
+    assert "ValueError" in log_contents
+    assert private_value not in log_contents
+
+    load_model.side_effect = FileNotFoundError()
+    app.button[0].click().run()
+    assert not app.exception
+    assert "não está mais disponível" in app.error[0].value
+
+
+@pytest.mark.parametrize("create_dir", [False, True])
+def test_streamlit_guides_user_when_there_are_no_models(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, create_dir: bool
+) -> None:
+    pytest.importorskip("streamlit", reason="O teste da interface usa o extra app.")
+    from streamlit.testing.v1 import AppTest
+
+    models_dir: Path = tmp_path / "modelos"
+    if create_dir:
+        models_dir.mkdir()
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", [str(STREAMLIT_APP), "--models-dir", str(models_dir)])
+    app: AppTest = AppTest.from_file(STREAMLIT_APP, default_timeout=10).run()
+    assert not app.exception
+    assert app.sidebar.selectbox[0].disabled
+    assert app.sidebar.selectbox[0].options == []
+    assert "Salve um modelo .joblib" in app.sidebar.info[0].value
+    assert app.button[0].disabled
 
 
 class ModernArguments:

@@ -14,6 +14,8 @@ INFO | tcc_phishing.models | models.py:linha | Modelo salvo em um caminho inform
 
 Esse é um formato ilustrativo, não uma linha capturada nem uma numeração fixa. Bibliotecas opcionais podem mostrar suas próprias barras e mensagens. Use os arquivos de métricas produzidos pelo programa como registro do resultado, em vez de tentar extrair todo treinamento a partir do terminal.
 
+O caminho é relativo ao diretório de trabalho, não à instalação do Python. Na raiz do projeto ele corresponde a `TCC/logs/tcc_phishing.log`. A pasta é criada ao configurar o logging em uma execução normal da CLI ou do Streamlit; somente importar módulos ou pedir `--help` não a cria. A suíte de testes usa logs em diretórios temporários isolados, portanto executar `pytest` não garante a existência dessa pasta na raiz.
+
 ```powershell
 Get-Content logs/tcc_phishing.log -Encoding UTF8 -Tail 50
 ```
@@ -74,6 +76,29 @@ Uma sequência de INFO não garante conclusão se a operação foi interrompida 
 | Arquivo de log não abre | O logger avisa e continua no console; conferir pasta/permissões/espaço |
 
 O projeto registra alguns avisos de sobrescrita, mas eles não pedem confirmação e não impedem a substituição. Notebooks, comandos de cópia, ZIP e exemplos de gravação Python também podem substituir destinos conforme suas próprias regras.
+
+## Pytest e permissões dos diretórios temporários
+
+Se vários casos apresentam `ERROR at setup` e o primeiro traceback termina em `PermissionError: [WinError 5]` no diretório `AppData/Local/Temp/pytest-of-giuli`, a falha ocorre na criação da fixture `tmp_path`, antes de executar o corpo desses testes. A repetição da mesma falha de infraestrutura não demonstra um defeito diferente em cada modelo.
+
+No diagnóstico local de 08/11/2026, essa pasta pertencia à conta `CodexSandboxOffline`, com acesso restrito ao proprietário, ao sistema e aos administradores. A conta `giuli` do PowerShell não constava dessa permissão. O cache `.pytest_cache/v/cache` também tinha permissões restritas. Isso explica a diferença entre a execução no sandbox e a execução pelo usuário. O aviso `PytestCacheWarning`/`WinError 183` no cache é uma segunda ocorrência, distinta do erro de setup.
+
+Na raiz do projeto, execute com um destino novo e sem o cache problemático:
+
+```powershell
+$Python = ".\.venv\Scripts\python.exe"
+$IdentificadorTeste = [guid]::NewGuid().ToString("N")
+$PastaTeste = Join-Path ".cache" "pytest-$IdentificadorTeste"
+
+New-Item -ItemType Directory -Force -Path ".cache" | Out-Null
+& $Python -m pytest --basetemp $PastaTeste -p no:cacheprovider --tb=short
+```
+
+`--basetemp` direciona as fixtures temporárias para essa pasta específica; `-p no:cacheprovider` desabilita a leitura/gravação de `.pytest_cache`, sem desabilitar testes ou o logging do projeto. Gere outro identificador em cada rodada e em cada contexto de usuário. O pytest pode remover um destino `--basetemp` já existente: use apenas a pasta exclusiva de teste gerada pelo bloco, nunca `.cache` inteira nem um diretório com dados.
+
+O comando foi validado no sandbox com 35 testes aprovados, sem os avisos apresentados. A confirmação no PowerShell do usuário deve ser feita nesse próprio terminal. Não é necessário recriar `.venv` nem alterar permissões globais do AppData para utilizar esse caminho alternativo.
+
+Os caminhos `.venv/Lib/site-packages` no traceback confirmam o pytest do ambiente virtual. O `.venv` ainda utiliza a biblioteca padrão da instalação base em AppData; isso é diferente de usar pacotes de outro ambiente. Os logs destes testes ficam sob `$PastaTeste`, conforme cada teste; o log normal da aplicação continua relativo ao diretório de trabalho.
 
 ## Retomar sem perder a rodada
 

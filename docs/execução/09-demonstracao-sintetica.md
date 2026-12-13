@@ -81,10 +81,10 @@ O NB ajusta 30 mensagens (`train+validation`) e avalia 6. Observe modelo/metadad
 Para usar essa nova demo na interface:
 
 ```powershell
-& $Python -m streamlit run streamlit_app.py
+& $Python -m streamlit run streamlit_app.py -- --models-dir "artifacts/execucoes"
 ```
 
-Selecione `artifacts/execucoes/execucao-01/demonstracao/nb.joblib` no campo lateral. A demo global antiga usa `artifacts/demo-nb.joblib`; escolha um caminho coerente com o modelo que você realmente treinou.
+No seletor **Modelo**, escolha `execucao-01/demonstracao/nb.joblib`. Para usar a demo antiga, inicie com `-- --models-dir "artifacts"` e escolha `demo-nb.joblib`.
 
 **Saída esperada:** outro corpus/modelo/relatório, todos em pastas de demonstração. Para exercitar técnico/híbrido com metadados artificiais, use esse `$CorpusDemo` no guia 07 e um identificador de experimento próprio. Nunca agregue `demonstracao/` na tabela de `principal/test`.
 

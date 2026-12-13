@@ -78,9 +78,8 @@ python -m tcc_phishing predict --model artifacts/demo-nb.joblib --text "Confirme
 ```
 
 Para testar a interface com esse modelo, execute
-`streamlit run streamlit_app.py` e altere o campo **Artefato do modelo** para
-`artifacts/demo-nb.joblib`. O caminho padrão da interface é
-`artifacts/svm.joblib`, criado somente no treinamento real da SVM.
+`streamlit run streamlit_app.py -- --models-dir "artifacts"` e escolha
+`demo-nb.joblib` no seletor **Modelo**.
 
 ## 3. Preparar uma coleção de e-mails legítimos
 
@@ -213,8 +212,11 @@ links nem anexos. O resultado é experimental e não substitui análise humana:
 ```powershell
 python -m tcc_phishing predict --model artifacts/svm.joblib --text "Atualize sua conta agora"
 python -m tcc_phishing predict --model artifacts/svm.joblib --eml 'caminho\mensagem.eml'
-streamlit run streamlit_app.py
+streamlit run streamlit_app.py -- --models-dir "artifacts"
 ```
+
+Para listar somente os modelos das rodadas dos guias de execução, use
+`--models-dir "artifacts/execucoes"` ou inicie a interface sem esse argumento.
 
 ## 7. BERTimbau, depois do corpus auditado
 

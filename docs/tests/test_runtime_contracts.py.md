@@ -1,12 +1,12 @@
 # tests/test_runtime_contracts.py
 
-Testa integrações opcionais com modelos, rede e compilação simulados.
+Testa integrações opcionais de modelos, rede, Streamlit e compilação.
 
 [Código/arquivo original](../../tests/test_runtime_contracts.py) · [Todos os módulos](../AllModules.md) · [Convenções](../CONVENCOES.md)
 
 ## Papel e workflow
 
-Confere TrainingArguments antigo/moderno, tokenização configurável, persistência de treino BERT simulado, métricas, falhas LLM sem vazamento de conteúdo para logs, coleta RNP com HTML artificial, HTTP 404 recuperável, formatos de inferência e composição acadêmica temporária. Reutiliza fixture que restaura o logger.
+Confere argumentos e persistência BERT, falhas LLM, coleta RNP simulada, formatos de inferência e composição acadêmica temporária. Na interface, verifica a busca por rodada, o carregamento somente após o clique, a mensagem para um modelo inválido e a orientação para pasta vazia ou ausente. Reutiliza a fixture que restaura o logger.
 
 ## Entradas e saídas
 
@@ -14,7 +14,7 @@ Entradas: mocks e dados sintéticos. Saídas: arquivos em tmp_path e asserts. O 
 
 ## Dependências e integração
 
-pytest, pandas, numpy, Pillow, unittest.mock e módulos do projeto. Não exige torch/transformers, GPU ou rede. A composição é pulada quando Pillow ou os arquivos Arial não estão disponíveis.
+Usa pytest, pandas, NumPy, `unittest.mock` e módulos do projeto. A composição é pulada quando Pillow ou Arial estão indisponíveis. Os testes do seletor usam `streamlit.testing.v1.AppTest` quando o extra `app` está instalado.
 
 Dependências internas detalhadas:
 
@@ -47,6 +47,8 @@ Imports encontrados (incluindo opcionais/locais): `__future__`, `csv`, `email.me
 | `test_collector_json_stdout_and_outputs_with_simulated_pages(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None` | Confere coleta artificial, CSV e JSON stdout sem rede. |
 | `test_monthly_404_is_recoverable_and_has_no_output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None` | Confere ausência mensal recuperável sem criar arquivo parcial. |
 | `test_interactive_preparation_preserves_consumer_columns() -> None` | Confere texto compartilhado e colunas específicas de CLI/Streamlit. |
+| `test_streamlit_lists_runs_and_loads_only_the_selected_model` | Confere nomes repetidos em rodadas distintas, carregamento sob demanda e falha de artefato. |
+| `test_streamlit_guides_user_when_there_are_no_models` | Confere o seletor e a orientação com pasta ausente ou vazia. |
 | `test_academic_composition_and_compilation_are_isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None` | Confere PPTX/LaTeX temporários e duas passagens simuladas do compilador. |
 | `test_academic_composition_and_compilation_are_isolated.make_temporary_directory(prefix: str) -> str` | Direciona as fontes LaTeX para a pasta temporária do teste. |
 | `test_overwrite_warning_does_not_change_existing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None` | Confere aviso de sobrescrita sem tocar no arquivo observado. |

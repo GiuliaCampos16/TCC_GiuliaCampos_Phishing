@@ -12,6 +12,8 @@ _word_vectorizer cria TF-IDF independente com os mesmos parâmetros para NB/logr
 
 Entrada de treino: CSV com text, label, split e, para technical/hybrid, atributos tech_*. Saídas: .joblib e .joblib.json. Inferência: dicionário de artefato + DataFrame -> cópia com probability_phishing/prediction. Limiar salvo: 0.5.
 
+O scikit-learn ajusta os estimadores. A biblioteca `joblib` grava com `joblib.dump` o dicionário com os estimadores ajustados, as transformações e o limiar de decisão. `load_artifact` usa `joblib.load` para recuperá-lo. O `.joblib.json` guarda metadados do treinamento em um arquivo separado. O BERTimbau usa PyTorch e Transformers e grava um diretório de modelo e tokenizador. [Guia de predição e formatos](../../execução/05-predicao-e-streamlit.md#por-que-usamos-joblib) · [Persistência no scikit-learn](https://scikit-learn.org/stable/model_persistence.html).
+
 ## Dependências e integração
 
 joblib, numpy, pandas e scikit-learn; logging_utils. CLI/Streamlit/evaluation consomem os artefatos. NB, logreg e svm são o núcleo; technical/hybrid são exploratórios.

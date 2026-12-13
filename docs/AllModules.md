@@ -56,7 +56,7 @@ A preparação separa as fontes externas do treinamento. O protocolo principal c
 | Arquivo | Objetivo e documentação |
 |---|---|
 | `src/tcc_phishing/cli.py` | [Organiza todos os comandos públicos do pipeline e suas saídas JSON.](src/tcc_phishing/cli.py.md) |
-| `streamlit_app.py` | [Oferece demonstração local de classificação por texto ou upload EML.](streamlit_app.py.md) |
+| `streamlit_app.py` | [Lista modelos por rodada e classifica texto ou arquivos EML.](streamlit_app.py.md) |
 
 ## Scripts
 

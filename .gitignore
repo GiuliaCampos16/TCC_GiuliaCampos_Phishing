@@ -25,26 +25,6 @@ venv/
 .idea/
 .vscode/
 
-# LaTeX (o PDF final pode ser incluído manualmente quando desejado)
-monografia/*.aux
-monografia/*.bbl
-monografia/*.bcf
-monografia/*.blg
-monografia/*.fdb_latexmk
-monografia/*.fls
-monografia/*.lof
-monografia/*.log
-monografia/*.lot
-monografia/*.out
-monografia/*.run.xml
-monografia/*.synctex.gz
-monografia/*.toc
-monografia/**/*.aux
-
-# Arquivos intermediários do anteprojeto (o PDF final permanece versionável)
-anteprojeto/*.aux
-anteprojeto/*.bbl
-anteprojeto/*.blg
-anteprojeto/*.log
-anteprojeto/*.out
-anteprojeto/*.synctex.gz
+# Materiais acadêmicos
+/monografia/
+/anteprojeto/
